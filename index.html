@@ -11,7 +11,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Ruslan+Display&family=Russo+One&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="styles/base.css">
     <link rel="stylesheet" href="styles/header.css">
@@ -21,6 +21,10 @@
     <link rel="stylesheet" href="styles/responsive.css">
     <link rel="stylesheet" href="styles/theme.css">
     <link rel="stylesheet" href="styles/settings-page.css">
+    <link rel="stylesheet" href="styles/halloween.css">
+    <link rel="stylesheet" href="styles/persona.css">
+    <link rel="stylesheet" href="styles/graphite.css">
+    <link rel="stylesheet" href="styles/theme-cards.css">
 
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
@@ -61,7 +65,7 @@
 
             var root = document.documentElement;
             var s = root.style;
-            root.setAttribute('data-preset', (parsed.preset === 'graphite' || parsed.preset === 'terminal' || parsed.preset === 'glass' || parsed.preset === 'retro') ? parsed.preset : 'blank');
+            root.setAttribute('data-preset', (parsed.preset === 'graphite' || parsed.preset === 'terminal' || parsed.preset === 'glass' || parsed.preset === 'retro' || parsed.preset === 'halloween' || parsed.preset === 'persona') ? parsed.preset : 'blank');
 
             root.setAttribute('data-theme', theme);
 
@@ -139,12 +143,35 @@
                 <div class="settings-section__body">
                     <div class="settings-section__inner">
                         <div class="setting-group">
-                            <div class="segmented segmented-wrap" id="theme-switch" role="group" aria-label="Тема">
-                                <button data-preset="blank" class="seg-btn" type="button">Бланк</button>
-                                <button data-preset="graphite" class="seg-btn" type="button">Графит</button>
-                                <button data-preset="terminal" class="seg-btn" type="button">Терминал</button>
-                                <button data-preset="glass" class="seg-btn" type="button">Стекло</button>
-                                <button data-preset="retro" class="seg-btn" type="button">Ретро</button>
+                            <div class="theme-shelf" id="theme-switch" role="group" aria-label="Тема">
+                                <button data-tp="blank" class="seg-btn theme-card tc-blank" type="button">
+                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
+                                    <span class="tc-name">Бланк</span>
+                                </button>
+                                <button data-tp="graphite" class="seg-btn theme-card tc-graphite" type="button">
+                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
+                                    <span class="tc-name">Графит</span>
+                                </button>
+                                <button data-tp="terminal" class="seg-btn theme-card tc-terminal" type="button">
+                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
+                                    <span class="tc-name">Терминал</span>
+                                </button>
+                                <button data-tp="glass" class="seg-btn theme-card tc-glass" type="button">
+                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
+                                    <span class="tc-name">Стекло</span>
+                                </button>
+                                <button data-tp="retro" class="seg-btn theme-card tc-retro" type="button">
+                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
+                                    <span class="tc-name">Ретро</span>
+                                </button>
+                                <button data-tp="halloween" class="seg-btn theme-card tc-halloween" type="button">
+                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
+                                    <span class="tc-name">Хэллоуин</span>
+                                </button>
+                                <button data-tp="persona" class="seg-btn theme-card tc-persona" type="button">
+                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
+                                    <span class="tc-name">Персона</span>
+                                </button>
                             </div>
                         </div>
 
@@ -165,6 +192,13 @@
                 </button>
                 <div class="settings-section__body">
                     <div class="settings-section__inner">
+                        <label class="switch-row" for="signature-timer">
+                            <span><strong>Сигнатурный таймер</strong><small>Свой таймер у каждой темы</small></span>
+                            <input type="checkbox" id="signature-timer" class="switch">
+                        </label>
+
+                        <div class="timer-custom" id="timer-custom">
+                            <p class="setting-hint">Свой таймер или таймер из другой темы</p>
                         <div class="setting-group">
                             <div class="segmented segmented-wrap" id="style-switch" role="group" aria-label="Стиль таймера">
                                 <button data-style="bar" class="seg-btn" type="button">Полоса</button>
@@ -172,6 +206,18 @@
                                 <button data-style="clock" class="seg-btn" type="button">Часы</button>
                                 <button data-style="hearts" class="seg-btn" type="button">Сердечки</button>
                                 <button data-style="cells" class="seg-btn" type="button">Клетки</button>
+                            </div>
+                        </div>
+                            <div class="setting-group">
+                                <div class="segmented segmented-wrap" id="skin-switch" role="group" aria-label="Оформление полосы">
+                                    <button data-skin="plain" class="seg-btn" type="button">Обычная</button>
+                                    <button data-skin="stones" class="seg-btn" type="button">Камни</button>
+                                    <button data-skin="ascii" class="seg-btn" type="button">Консоль</button>
+                                    <button data-skin="glass" class="seg-btn" type="button">Стекло</button>
+                                    <button data-skin="loading" class="seg-btn" type="button">Загрузка</button>
+                                    <button data-skin="potion" class="seg-btn" type="button">Зелье</button>
+                                    <button data-skin="slant" class="seg-btn" type="button">Косая</button>
+                                </div>
                             </div>
                         </div>
 
@@ -195,6 +241,7 @@
                     </div>
                 </div>
             </section>
+
 
         </div>
 

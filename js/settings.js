@@ -1,8 +1,7 @@
 import { state } from './state.js';
-import { DEFAULT_SETTINGS, createDefaultSettings, VALID, STORAGE_KEYS, PRESETS } from './constants.js';
+import { DEFAULT_SETTINGS, createDefaultSettings, VALID, STORAGE_KEYS, PRESETS, effectiveTimer } from './constants.js';
 import {
-    $, isHexColor, sanitizeHex, pickValid, pickTextColor, clamp, trapFocus
-} from './utils.js';
+    $, isHexColor, sanitizeHex, pickValid, pickTextColor, clamp, trapFocus } from './utils.js';
 import { renderStatus } from './status.js';
 import { renderSchedule } from './schedule-view.js';
 
@@ -64,6 +63,8 @@ export function loadSettings() {
 
     s.theme = pickValid(s.theme, VALID.theme, 'light');
     s.timerStyle = pickValid(s.timerStyle, VALID.timerStyle, 'bar');
+    s.signatureTimer = s.signatureTimer !== false;
+    s.barSkin = pickValid(s.barSkin, VALID.barSkin, 'plain');
     s.preset = pickValid(s.preset, VALID.preset, 'blank');
     s.heartAnimation = pickValid(s.heartAnimation, VALID.heartAnimation, 'none');
 
@@ -139,9 +140,16 @@ export function applySettings() {
     st.setProperty('--break-color-override', s.breakColor);
     st.setProperty('--heart-outline-override', s.heartOutlineColor);
 
-    setActiveSegment('theme-switch', 'preset', s.preset);
+    setActiveSegment('theme-switch', 'tp', s.preset);
     renderVariants(s);
-    setActiveSegment('style-switch', 'style', s.timerStyle);
+    const eff = effectiveTimer(s);
+    setActiveSegment('style-switch', 'style', eff.style);
+    setActiveSegment('skin-switch', 'skin', eff.bar);
+    document.documentElement.setAttribute('data-bar', eff.bar);
+    const sigSw = $('signature-timer');
+    if (sigSw) sigSw.checked = s.signatureTimer;
+    const tcu = $('timer-custom');
+    if (tcu) { tcu.classList.toggle('is-locked', s.signatureTimer); tcu.inert = s.signatureTimer; }
     setActiveSegment('heart-anim-switch', 'heartAnim', s.heartAnimation);
 
     setColorInput('accent-color', s.accentColor);
@@ -160,7 +168,7 @@ export function applySettings() {
     if (howSlider) howSlider.value = s.heartOutlineWidth;
     if (howValue) howValue.textContent = Number(s.heartOutlineWidth).toFixed(1);
 
-    toggleSubgroup('heart-settings', s.timerStyle === 'hearts');
+    toggleSubgroup('heart-settings', eff.style === 'hearts');
 
 }
 
@@ -277,7 +285,7 @@ export function initSettingsUI() {
             const btn = e.target.closest('.seg-btn');
             if (!btn) return;
             const st = state.settings;
-            const id = btn.dataset.preset;
+            const id = btn.dataset.tp;
             const dark = st.theme === 'dark';
             {
                 // Светлая/тёмная выбранная ранее переносится на новый пресет.
@@ -316,6 +324,17 @@ export function initSettingsUI() {
         });
     };
     bindSegment('style-switch', 'timerStyle', 'style', renderStatus);
+    bindSegment('skin-switch', 'barSkin', 'skin', renderStatus);
+    const sigSwitch = $('signature-timer');
+    if (sigSwitch) sigSwitch.addEventListener('change', () => {
+        const st = state.settings;
+        // Выключая сигнатурный таймер, забираем текущий как свой, чтобы ничего не «прыгнуло».
+        if (!sigSwitch.checked) { const e = effectiveTimer(st); st.timerStyle = e.style; st.barSkin = e.bar; }
+        st.signatureTimer = sigSwitch.checked;
+        applySettings();
+        saveSettings();
+        renderStatus();
+    });
     bindSegment('heart-anim-switch', 'heartAnimation', 'heartAnim', renderStatus);
 
     const heartOutline = $('heart-outline-color');

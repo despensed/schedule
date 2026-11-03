@@ -31,6 +31,8 @@ export const DEFAULT_SETTINGS = {
     theme: 'light',
     preset: 'blank',
     timerStyle: 'bar',
+    signatureTimer: true,
+    barSkin: 'plain',
     accentColor: '#ff4b1f',
     lessonColor: '#ff4b1f',
     breakColor: '#2347ff',
@@ -47,9 +49,10 @@ export function createDefaultSettings() {
 }
 
 export const VALID = {
-    preset: ['blank', 'graphite', 'terminal', 'glass', 'retro'],
+    preset: ['blank', 'graphite', 'terminal', 'glass', 'retro', 'halloween', 'persona'],
     theme: ['light', 'dark'],
     timerStyle: ['bar', 'ring', 'clock', 'hearts', 'cells'],
+    barSkin: ['plain', 'stones', 'ascii', 'glass', 'loading', 'potion', 'slant'],
     heartAnimation: ['none', 'bounce']
 };
 
@@ -107,12 +110,21 @@ export const PRESETS = {
         { label: 'Тёмная', set: { theme: 'dark', ...paint(['#ff4b1f', '#2347ff']) } }
     ] },
     graphite: { label: 'Графит', variants: [
-        { label: 'Светлая', set: { theme: 'light', ...paint(['#26262b', '#8b8b94']) } },
-        { label: 'Тёмная', set: { theme: 'dark', ...paint(['#e9e9ee', '#85858f']) } }
+        { label: 'Известняк', set: { theme: 'light', ...paint(['#4a463e', '#9b8f78']) } },
+        { label: 'Сланец', set: { theme: 'dark', ...paint(['#cfcac0', '#8b8678']) } }
     ] },
     glass: { label: 'Стекло', variants: [
         { label: 'Светлая', set: { theme: 'light', ...paint(['#2f6bff', '#ff8a3d']) } },
         { label: 'Тёмная', set: { theme: 'dark', ...paint(['#6ea8ff', '#ffb36b']) } }
+    ] },
+    persona: { label: 'Персона', variants: [
+        { label: 'Алый', set: { theme: 'dark', ...paint(['#e60012', '#ffffff']) } },
+        { label: 'Золото', set: { theme: 'dark', ...paint(['#ffd400', '#ff6a00']) } },
+        { label: 'Синий', set: { theme: 'dark', ...paint(['#00aaff', '#7df9ff']) } }
+    ] },
+    halloween: { label: 'Хэллоуин', variants: [
+        { label: 'Ночь', set: { theme: 'dark', ...paint(['#ff7a00', '#8b5cf6']) } },
+        { label: 'Свеча', set: { theme: 'light', ...paint(['#e85d04', '#6a2c91']) } }
     ] },
     retro: { label: 'Ретро', variants: [
         { label: 'Классика', set: { theme: 'light', ...paint(['#000080', '#008080']) } },
@@ -123,3 +135,15 @@ export const PRESETS = {
         { label: 'Янтарь', set: { theme: 'dark', ...paint(['#ffb000', '#ff6a3d']) } }
     ] }
 };
+
+/** Фирменный таймер каждой темы: тип и оформление полосы. */
+export const SIGNATURE = {
+    blank: { style: 'bar', bar: 'plain' }, graphite: { style: 'bar', bar: 'stones' }, terminal: { style: 'bar', bar: 'ascii' },
+    glass: { style: 'bar', bar: 'glass' }, retro: { style: 'bar', bar: 'loading' }, halloween: { style: 'bar', bar: 'potion' },
+    persona: { style: 'bar', bar: 'slant' }
+};
+
+/** Какой таймер реально показывать: фирменный темы или выбранный вручную. */
+export function effectiveTimer(s) {
+    return s.signatureTimer ? (SIGNATURE[s.preset] || SIGNATURE.blank) : { style: s.timerStyle, bar: s.barSkin };
+}

@@ -1,0 +1,33 @@
+/* Выбор темы: полка карточек с мини-превью (не зависит от активной темы) */
+#theme-switch { display: flex; flex-direction: column; gap: 12px; border: 0; background: none; padding: 0; box-shadow: none; }
+.settings-panel .theme-card, .settings-panel .theme-card.active, .settings-panel .theme-card:not(.active) {
+    position: relative; display: block; width: 100%; height: 76px; padding: 0; border: 0; border-radius: 12px; overflow: hidden;
+    background: none; color: var(--pink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: box-shadow .2s, transform .2s;
+    box-shadow: 0 0 0 1.5px var(--border);
+}
+.settings-panel .theme-card.active { box-shadow: 0 0 0 3px var(--accent); }
+.theme-card:active { transform: scale(.985); }
+.tc-preview { position: absolute; inset: 0; display: block; background: var(--pbg); }
+.tc-name { position: absolute; left: 18px; top: 50%; z-index: 3; transform: translateY(-50%); font: 800 1.2rem 'Onest', sans-serif; letter-spacing: -.01em; color: var(--pink); }
+.theme-card.active .tc-name::after { content: ' ✓'; }
+.tc-preview i { position: absolute; display: block; }
+.tc-preview .a { left: 56%; top: 12px; width: 26%; height: 7px; background: var(--pink); }
+.tc-preview .b { left: 56%; right: 14px; top: 26px; bottom: 12px; background: var(--pcard); border: var(--pborder, 0); border-radius: var(--prad, 0); box-shadow: var(--pshadow, none); }
+.tc-preview .c { left: calc(56% + 10px); right: 26px; bottom: 21px; height: 7px; background: var(--pacc); border-radius: var(--pcr, 0); }
+.tc-preview .d { display: none; }
+
+.tc-blank { --pbg: #ece6d8; --pcard: #fffcf3; --pink: #16140f; --pacc: #ff4b1f; --pborder: 1.5px solid #16140f; --pshadow: 3px 3px 0 #16140f; }
+.tc-graphite { --pbg: #d6d1c7; --pcard: #e6e2d9; --pink: #4a463e; --pacc: #4a463e; --prad: 11px 6px 10px 5px; --pshadow: inset 1.5px 1.5px 0 #fff9, 0 3px 0 #0003; --pcr: 4px; }
+.tc-graphite .c { background: repeating-linear-gradient(90deg, #4a463e 0 15px, transparent 15px 19px); }
+.tc-terminal { --pbg: #050805; --pcard: #0d160d; --pink: #39ff88; --pacc: #39ff88; --pborder: 1px solid #39ff88; }
+.tc-terminal .c { background: repeating-linear-gradient(90deg, #39ff88 0 6px, transparent 6px 9px); }
+.tc-glass { --pbg: linear-gradient(135deg, #a9bffc, #f7b6d6 60%, #a8ecdc); --pcard: rgba(255, 255, 255, .55); --pink: #17203a; --pacc: #2f6bff; --pborder: 1px solid rgba(255, 255, 255, .9); --prad: 11px; --pcr: 4px; --pshadow: 0 6px 14px rgba(60, 80, 140, .25); }
+.tc-retro { --pbg: #008080; --pcard: #c0c0c0; --pink: #fff; --pacc: #000080; --pborder: 2px solid; }
+.tc-retro .b { border-color: #fff #808080 #808080 #fff; }
+.tc-retro .d { display: block; left: calc(56% + 2px); right: 16px; top: 28px; height: 8px; background: linear-gradient(90deg, #000080, #1084d0); }
+.tc-retro .c { background: repeating-linear-gradient(90deg, #000080 0 7px, transparent 7px 9px); }
+.tc-halloween { --pbg: #15091f; --pcard: #22112f; --pink: #ff7a00; --pacc: #ff7a00; --pborder: 1px solid #ff7a00; --pcr: 4px; }
+.tc-halloween .d { display: block; left: calc(56% + 1px); right: 15px; top: 26px; height: 12px; background: radial-gradient(5px 9px at 8px 0, #ff7a00 98%, transparent) 0 0 / 22px 12px repeat-x, linear-gradient(#ff7a00, #ff7a00) 0 0 / 100% 4px no-repeat; z-index: 1; }
+.tc-persona { --pbg: linear-gradient(118deg, #0a0a0a 52%, #730009 52% 74%, #0a0a0a 74%); --pcard: #0b0b0b; --pink: #fff; --pacc: #e60012; }
+.tc-persona .a { clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.tc-persona .b { border-left: 5px solid #e60012; }

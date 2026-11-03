@@ -231,8 +231,8 @@ nav ul li a:hover { background: transparent; }
 [data-preset="glass"] #home .section-title { border-radius: 99px; transform: none; border-color: var(--glass-line); background: var(--glass); color: var(--text); }
 [data-preset="glass"] .schedule-list li, [data-preset="glass"] .schedule-list li:first-child { border-top: 1px solid var(--border); }
 [data-preset="glass"] .schedule-list li.current { border-radius: 14px; margin-inline: -10px; padding-inline: 14px; border-color: transparent; }
-[data-preset="glass"] .status-bar-track { border: 0; border-radius: 99px; background: var(--ring-bg); overflow: hidden; }
-[data-preset="glass"] .status-bar-fill { border-radius: 99px; background-image: none !important; }
+[data-bar="glass"] .status-bar-track { border: 0; border-radius: 99px; background: var(--ring-bg); overflow: hidden; }
+[data-bar="glass"] .status-bar-fill { border-radius: 99px; background-image: none !important; }
 [data-preset="glass"] .cell { border: 0; border-radius: 6px; background: var(--ring-bg); }
 [data-preset="glass"] .cell.on { background: var(--event-color, var(--lesson-color)); }
 [data-preset="glass"] .settings-panel { background-color: var(--bg); background-image: inherit; }
@@ -264,26 +264,10 @@ nav ul li a:hover { background: transparent; }
 [data-preset="terminal"] nav ul li a::after, [data-preset="terminal"] .lesson-num::after { content: ']'; }
 [data-preset="terminal"] #home .section-title { transform: none; border: 0; padding: 0; letter-spacing: 0; text-transform: lowercase; }
 [data-preset="terminal"] #home .section-title::before { content: '# '; }
-[data-preset="terminal"] .status-bar-track { height: 18px; border: 0; background: repeating-linear-gradient(90deg, var(--ring-bg) 0 8px, transparent 8px 11px); }
-[data-preset="terminal"] .status-bar-fill { background-color: transparent !important; background-image: repeating-linear-gradient(90deg, var(--event-color, var(--lesson-color)) 0 8px, transparent 8px 11px) !important; }
+[data-bar="ascii"] .status-bar-track { height: 18px; border: 0; background: repeating-linear-gradient(90deg, var(--ring-bg) 0 8px, transparent 8px 11px); }
+[data-bar="ascii"] .status-bar-fill { background-color: transparent !important; background-image: repeating-linear-gradient(90deg, var(--event-color, var(--lesson-color)) 0 8px, transparent 8px 11px) !important; }
 [data-preset="terminal"] .lesson-note { background: none; color: var(--accent); border: 0; padding: 0; transform: none; }
 [data-preset="terminal"] .lesson-note::before { content: '// '; }
-
-/* ===== Графит: тетрадь в клетку и маркер ===== */
-[data-preset="graphite"] { --shadow: 2px 3px 0 rgba(24, 24, 27, .22); }
-[data-preset="graphite"][data-theme="dark"] { --shadow: 2px 3px 0 rgba(0, 0, 0, .5); }
-[data-preset="graphite"] body {
-    background-image: linear-gradient(rgba(24, 24, 27, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(24, 24, 27, .08) 1px, transparent 1px);
-    background-size: 22px 22px;
-}
-[data-preset="graphite"][data-theme="dark"] body {
-    background-image: linear-gradient(rgba(236, 236, 240, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(236, 236, 240, .07) 1px, transparent 1px);
-}
-[data-preset="graphite"] :is(#home, #schedule-view, nav ul, .settings-section) { border-radius: 7px 15px 9px 13px / 13px 7px 15px 9px; }
-[data-preset="graphite"] #header-title { text-transform: none; text-decoration: underline wavy var(--accent); text-decoration-thickness: 2px; text-underline-offset: .14em; }
-[data-preset="graphite"] .schedule-list li.current { background: #ffe45e; transform: rotate(-.5deg); }
-[data-preset="graphite"] .schedule-list li.current :is(.lesson-num, .lesson-time, .lesson-subject, .note-btn) { color: #18181b; }
-[data-preset="graphite"] #home .section-title { transform: none; border: 0; background: #ffe45e; color: #18181b; padding: 2px 8px; }
 
 /* ===== Ретро: окна с заголовками и объёмными кнопками ===== */
 [data-preset="retro"] {
@@ -319,8 +303,14 @@ nav ul li a:hover { background: transparent; }
     border-radius: 0; box-shadow: none;
 }
 [data-preset="retro"] nav ul li a.active, [data-preset="retro"] nav ul li a.active:hover, [data-preset="retro"] .seg-btn.active { color: var(--text); }
-[data-preset="retro"] .status-bar-track { height: 20px; background: var(--rt-face); border: 2px solid; border-color: var(--rt-lo) var(--rt-hi) var(--rt-hi) var(--rt-lo); }
-[data-preset="retro"] .status-bar-fill { background-color: transparent !important; background-image: repeating-linear-gradient(90deg, var(--rt-t1) 0 10px, transparent 10px 12px) !important; }
+[data-bar="loading"] .status-bar-track { height: 20px; background: var(--rt-face, var(--surface)); border: 2px solid; border-color: var(--rt-lo, #808080) var(--rt-hi, #fff) var(--rt-hi, #fff) var(--rt-lo, #808080); }
+[data-bar="loading"] .status-bar-fill {
+    background-color: transparent !important;
+    background-image: linear-gradient(90deg, transparent 0 40%, rgba(255, 255, 255, .5) 50%, transparent 60% 100%), linear-gradient(90deg, var(--rt-t1, var(--accent)), var(--rt-t2, var(--accent))) !important;
+    background-size: 70px 100%, 100% 100% !important; background-repeat: repeat-x, no-repeat !important; animation: rt-shine 1.6s linear infinite;
+}
+@keyframes rt-shine { from { background-position: -70px 0, 0 0; } to { background-position: 70px 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { [data-bar="loading"] .status-bar-fill { animation: none; } }
 [data-preset="retro"] #home .section-title { transform: none; border: 0; padding: 0; color: var(--text); text-transform: none; letter-spacing: 0; }
 [data-preset="retro"] #header-title { text-transform: none; color: #fff; text-shadow: 2px 2px 0 #000; }
 [data-preset="retro"] .today-date { color: #fff; text-shadow: 1px 1px 0 #000; }
@@ -330,3 +320,8 @@ nav ul li a:hover { background: transparent; }
 [data-preset="terminal"] nav ul li a::after { position: static; display: inline; width: auto; height: auto; background: none; transform: none; border-radius: 0; }
 [data-preset="terminal"] nav ul li a.today::before { content: '[•'; }
 [data-preset="retro"] :is(#home, #schedule-view)::before { text-align: left; }
+
+/* Время таймера никогда не переносится: длинная подпись сжимается, а не «часы над минутами» */
+.status-bar-time { white-space: nowrap; flex: none; }
+.status-bar-label { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.status-bar-top { flex-wrap: nowrap; }

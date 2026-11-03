@@ -1,0 +1,69 @@
+/* ===== Хэллоуин: тыквы, паутина, паук, летучая мышь, стекающая слизь ===== */
+[data-preset="halloween"] {
+    --font-display: 'Ruslan Display', 'Onest', serif; --pumpkin: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 8c0-3 2-5 5-6%22 stroke=%22%234d8f2b%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%229%22 cy=%2219%22 rx=%228%22 ry=%2211%22 fill=%22%23d94f00%22/%3E%3Cellipse cx=%2223%22 cy=%2219%22 rx=%228%22 ry=%2211%22 fill=%22%23d94f00%22/%3E%3Cellipse cx=%2216%22 cy=%2219%22 rx=%226.5%22 ry=%2211.5%22 fill=%22%23ff7a00%22/%3E%3Cpath d=%22M9 16l4 5H5zM23 16l4 5h-8zM9 25q7 5 14 0l-2.5-1.5-2 2.5-2.5-2.5-2 2.5-2.5-2.5z%22 fill=%22%231a0b26%22/%3E%3C/svg%3E"); --bat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 20%22%3E%3Cg fill=%22%230d0517%22%3E%3Cpath d=%22M20 7C17 7 16 9 15.5 11C13 6 7 4 1 5C4 7 4.5 9 4.5 11C6 10 8 10.5 9 12.5C10.5 11 12.5 11 14 13C15.5 12 17 12.5 20 15Z%22/%3E%3Cpath d=%22M20 7C17 7 16 9 15.5 11C13 6 7 4 1 5C4 7 4.5 9 4.5 11C6 10 8 10.5 9 12.5C10.5 11 12.5 11 14 13C15.5 12 17 12.5 20 15Z%22 transform=%22matrix%28-1 0 0 1 40 0%29%22/%3E%3Cpath d=%22M18 5l2 3 2-3 .6 5h-5.2z%22/%3E%3C/g%3E%3C/svg%3E");
+    --bg: #15091f; --surface: #22112f; --surface-strong: #2b1640; --surface-solid: #22112f;
+    --settings-surface-strong: #22112f; --settings-surface-solid: #22112f; --settings-surface-2: #2b1640;
+    --text: #f6ead7; --text-muted: #b9a2cc; --border: rgba(255, 122, 0, .55); --ring-bg: rgba(246, 234, 215, .14);
+    --shadow: 4px 4px 0 #3b1a57; --drip: #ff7a00;
+    --web: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 fill=%22none%22 stroke=%22rgba%28246%2C234%2C215%2C.42%29%22 stroke-width=%221%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M0 0L100.0 0.0%22/%3E%3Cpath d=%22M0 0L92.7 37.5%22/%3E%3Cpath d=%22M0 0L70.7 70.7%22/%3E%3Cpath d=%22M0 0L37.5 92.7%22/%3E%3Cpath d=%22M0 0L0.0 100.0%22/%3E%3Cpath d=%22M22.0 0.0Q17.0 3.3 20.4 8.2Q14.4 9.5 15.6 15.6Q9.5 14.4 8.2 20.4Q3.3 17.0 0.0 22.0%22/%3E%3Cpath d=%22M42.0 0.0Q32.4 6.3 38.9 15.7Q27.5 18.2 29.7 29.7Q18.2 27.5 15.7 38.9Q6.3 32.4 0.0 42.0%22/%3E%3Cpath d=%22M62.0 0.0Q47.8 9.3 57.5 23.2Q40.5 26.8 43.8 43.8Q26.8 40.5 23.2 57.5Q9.3 47.8 0.0 62.0%22/%3E%3Cpath d=%22M84.0 0.0Q64.8 12.6 77.9 31.5Q54.9 36.3 59.4 59.4Q36.3 54.9 31.5 77.9Q12.6 64.8 0.0 84.0%22/%3E%3C/svg%3E"); --spider: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 60%22%3E%3Cpath d=%22M15 0V30%22 stroke=%22%23cdbfdc%22 stroke-width=%221%22/%3E%3Cg fill=%22none%22 stroke=%22%23cdbfdc%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M15 35 L6 29 L2 35%22/%3E%3Cpath d=%22M15 35 L24 29 L28 35%22/%3E%3Cpath d=%22M15 37 L5 36 L2 43%22/%3E%3Cpath d=%22M15 37 L25 36 L28 43%22/%3E%3Cpath d=%22M15 39 L6 42 L4 50%22/%3E%3Cpath d=%22M15 39 L24 42 L26 50%22/%3E%3Cpath d=%22M15 40 L9 47 L8 54%22/%3E%3Cpath d=%22M15 40 L21 47 L22 54%22/%3E%3C/g%3E%3Ccircle cx=%2215%22 cy=%2239%22 r=%226.5%22 fill=%22%23cdbfdc%22/%3E%3Ccircle cx=%2215%22 cy=%2231.5%22 r=%224%22 fill=%22%23cdbfdc%22/%3E%3Ccircle cx=%2213.4%22 cy=%2230.6%22 r=%221%22 fill=%22%23ff7a00%22/%3E%3Ccircle cx=%2216.6%22 cy=%2230.6%22 r=%221%22 fill=%22%23ff7a00%22/%3E%3C/svg%3E");
+}
+[data-preset="halloween"][data-theme="light"] {
+    --bg: #ffe9c7; --surface: #fff7e8; --surface-strong: #fffaf0; --surface-solid: #fff7e8;
+    --settings-surface-strong: #fff7e8; --settings-surface-solid: #fff7e8; --settings-surface-2: #ffefd6;
+    --text: #2b1238; --text-muted: #77558a; --border: rgba(43, 18, 56, .45); --ring-bg: rgba(43, 18, 56, .12);
+    --shadow: 5px 5px 0 #2b1238; --drip: #e85d04;
+    --web: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 fill=%22none%22 stroke=%22rgba%2843%2C18%2C56%2C.4%29%22 stroke-width=%221%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M0 0L100.0 0.0%22/%3E%3Cpath d=%22M0 0L92.7 37.5%22/%3E%3Cpath d=%22M0 0L70.7 70.7%22/%3E%3Cpath d=%22M0 0L37.5 92.7%22/%3E%3Cpath d=%22M0 0L0.0 100.0%22/%3E%3Cpath d=%22M22.0 0.0Q17.0 3.3 20.4 8.2Q14.4 9.5 15.6 15.6Q9.5 14.4 8.2 20.4Q3.3 17.0 0.0 22.0%22/%3E%3Cpath d=%22M42.0 0.0Q32.4 6.3 38.9 15.7Q27.5 18.2 29.7 29.7Q18.2 27.5 15.7 38.9Q6.3 32.4 0.0 42.0%22/%3E%3Cpath d=%22M62.0 0.0Q47.8 9.3 57.5 23.2Q40.5 26.8 43.8 43.8Q26.8 40.5 23.2 57.5Q9.3 47.8 0.0 62.0%22/%3E%3Cpath d=%22M84.0 0.0Q64.8 12.6 77.9 31.5Q54.9 36.3 59.4 59.4Q36.3 54.9 31.5 77.9Q12.6 64.8 0.0 84.0%22/%3E%3C/svg%3E"); --spider: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 60%22%3E%3Cpath d=%22M15 0V30%22 stroke=%22%232b1238%22 stroke-width=%221%22/%3E%3Cg fill=%22none%22 stroke=%22%232b1238%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M15 35 L6 29 L2 35%22/%3E%3Cpath d=%22M15 35 L24 29 L28 35%22/%3E%3Cpath d=%22M15 37 L5 36 L2 43%22/%3E%3Cpath d=%22M15 37 L25 36 L28 43%22/%3E%3Cpath d=%22M15 39 L6 42 L4 50%22/%3E%3Cpath d=%22M15 39 L24 42 L26 50%22/%3E%3Cpath d=%22M15 40 L9 47 L8 54%22/%3E%3Cpath d=%22M15 40 L21 47 L22 54%22/%3E%3C/g%3E%3Ccircle cx=%2215%22 cy=%2239%22 r=%226.5%22 fill=%22%232b1238%22/%3E%3Ccircle cx=%2215%22 cy=%2231.5%22 r=%224%22 fill=%22%232b1238%22/%3E%3Ccircle cx=%2213.4%22 cy=%2230.6%22 r=%221%22 fill=%22%23ff7a00%22/%3E%3Ccircle cx=%2216.6%22 cy=%2230.6%22 r=%221%22 fill=%22%23ff7a00%22/%3E%3C/svg%3E");
+}
+[data-preset="halloween"] body { overflow-x: clip; }
+[data-preset="halloween"] body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--web) top left / 150px no-repeat, var(--web) top right / 150px no-repeat;
+}
+[data-preset="halloween"] :is(#header-title, #schedule-view h2, .settings-header h3) { font-family: var(--font-display); text-transform: none; letter-spacing: 0; font-weight: 400; }
+[data-preset="halloween"] :is(#home, #schedule-view, nav ul, .settings-section) { border-color: var(--drip); }
+[data-preset="halloween"] :is(#home, #schedule-view) { position: relative; padding-top: 30px; }
+[data-preset="halloween"] :is(#home, #schedule-view)::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 22px; pointer-events: none; border-radius: 3px 3px 0 0;
+    background: linear-gradient(var(--drip), var(--drip)) 0 0 / 100% 7px no-repeat,
+        radial-gradient(7px 12px at 14px 0, var(--drip) 98%, transparent 100%) 0 0 / 46px 22px repeat-x,
+        radial-gradient(5px 18px at 33px 0, var(--drip) 98%, transparent 100%) 0 0 / 46px 22px repeat-x;
+}
+[data-preset="halloween"] #home::after {
+    content: ''; position: absolute; top: 0; right: 22px; width: 30px; height: 60px; pointer-events: none;
+    background: var(--spider) center / contain no-repeat; transform-origin: 50% 0; animation: spider-swing 4.5s ease-in-out infinite;
+}
+@keyframes spider-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+[data-preset="halloween"] header { position: relative; }
+[data-preset="halloween"] header::after {
+    content: ''; position: absolute; top: 4px; left: -50px; width: 44px; height: 22px; pointer-events: none;
+    background: var(--bat) center / contain no-repeat; animation: bat-fly 16s linear infinite, bat-flap .3s ease-in-out infinite alternate;
+}
+[data-preset="halloween"][data-theme="dark"] header::after { filter: brightness(2.2) saturate(.2); }
+@keyframes bat-fly {
+    0% { transform: translate(0, 0); } 20% { transform: translate(30vw, 16px); } 40% { transform: translate(62vw, -2px); }
+    55%, 100% { transform: translate(calc(100vw + 60px), 10px); }
+}
+@keyframes bat-flap { to { scale: 1 .55; } }
+[data-preset="halloween"] .today-date::before { width: 1.5em; height: 1.5em; margin-right: .5em; vertical-align: -.45em; background: var(--pumpkin) center / contain no-repeat; }
+[data-preset="halloween"] #home .section-title { transform: none; color: var(--drip); border-color: var(--drip); }
+[data-preset="halloween"] #home .section-title::before { content: ''; display: inline-block; width: 1.3em; height: 1.3em; margin-right: .5em; vertical-align: -.35em; background: var(--pumpkin) center / contain no-repeat; }
+[data-preset="halloween"] .schedule-list li.current { background: var(--drip); }
+[data-preset="halloween"] .schedule-list li.current :is(.lesson-num, .lesson-time, .lesson-subject, .note-btn), [data-preset="halloween"] nav ul li a.active, [data-preset="halloween"] .seg-btn.active { color: #1a0b26; }
+[data-preset="halloween"] .lesson-note { background: #3b1a57; color: #ffd9a8; border: 1.5px dashed var(--drip); }
+[data-preset="halloween"][data-theme="light"] .lesson-note { background: #ffd9a8; color: #2b1238; }
+@media (prefers-reduced-motion: reduce) { [data-preset="halloween"] #home::after, [data-preset="halloween"] header::after { animation: none; } }
+
+/* Летучая мышь не должна расширять страницу: режем всё, что вылетает за края шапки */
+html[data-preset="halloween"] { overflow-x: hidden; }
+[data-preset="halloween"] header { clip-path: inset(-40px -12px -60px -12px); }
+
+/* Таймер — зелье в пробирке: жидкость поднимается, пузырьки всплывают */
+[data-bar="potion"] .status-bar-track { height: 22px; border: 2px solid var(--drip, var(--accent)); border-radius: 99px; background: rgba(0, 0, 0, .3); overflow: hidden; }
+[data-bar="potion"] .status-bar-fill {
+    border-radius: 99px; animation: potion 2.4s linear infinite;
+    background-image: radial-gradient(circle 3px at 12px 15px, rgba(255, 255, 255, .6) 96%, transparent), radial-gradient(circle 2px at 34px 8px, rgba(255, 255, 255, .5) 96%, transparent), radial-gradient(circle 2.5px at 52px 17px, rgba(255, 255, 255, .55) 96%, transparent),
+        linear-gradient(180deg, rgba(255, 255, 255, .25), transparent 45%) !important;
+    background-size: 64px 22px, 64px 22px, 64px 22px, 100% 100% !important; background-repeat: repeat, repeat, repeat, no-repeat !important;
+}
+@keyframes potion { to { background-position: 0 -22px, 0 -22px, 0 -22px, 0 0; } }
+@media (prefers-reduced-motion: reduce) { [data-bar="potion"] .status-bar-fill { animation: none; } }

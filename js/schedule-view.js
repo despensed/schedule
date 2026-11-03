@@ -5,21 +5,11 @@ import { DAYS_EN, DAYS_RU } from './constants.js';
 import { escapeHtml, hasSubject, schoolNow, $ } from './utils.js';
 import { getBellsForDay, getLessonsForDay } from './schedule.js';
 import { getSubjectIcon } from './icons.js';
-
-function getLessonStatus(day, bell) {
-    const now = schoolNow();
-    if (day !== DAYS_EN[now.getDay()]) return 'normal';
-    const [sh, sm] = bell.start.split(':').map(Number);
-    const [eh, em] = bell.end.split(':').map(Number);
-    const sec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-    if (sec > eh * 3600 + em * 60) return 'past';
-    if (sec >= sh * 3600 + sm * 60) return 'current';
-    return 'normal';
-}
+import { dayModel, slotStatus } from './day.js';
 
 /** Подпись состояния списка: меняется, только когда меняется подсветка уроков. */
 export function listSignature(day) {
-    const statuses = getBellsForDay(day).map(b => getLessonStatus(day, b));
+    const statuses = dayModel(day).real.map(slot => slotStatus(day, slot));
     return `${state.currentActualDay}|${day}|${statuses.join(',')}`;
 }
 
@@ -37,13 +27,12 @@ export function renderSchedule(day) {
     if (!state.schedule) return;
 
     const bells = getBellsForDay(day);
-    const lessons = getLessonsForDay(day);
 
     let listHtml = '';
-    lessons.forEach((subject, index) => {
+    dayModel(day).real.forEach(slot => {
+        const { i: index, subject } = slot;
         const bell = bells[index];
-        if (!bell || !hasSubject(subject)) return;
-        const status = getLessonStatus(day, bell);
+        const status = slotStatus(day, slot);
         const date = dateForDay(day);
         const note = getNote(date, index);
         const statusClass = status === 'normal' ? '' : ` class="${status}"`;

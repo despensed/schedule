@@ -1,3 +1,4 @@
+import { effectiveTimer } from './constants.js';
 import { state } from './state.js';
 import { DAYS_EN, DAYS_RU, DAYS_ORDER, DAYS_SHORT } from './constants.js';
 import { escapeHtml, schoolNow } from './utils.js';
@@ -83,7 +84,7 @@ export function renderStatus() {
         ? 1
         : (event.total > 0 ? event.elapsed / event.total : 0);
     const bounce = state.settings.heartAnimation === 'bounce';
-    const detail = event.mode === 'upcoming' ? '' : formatProgressDetail(event);
+    const detail = event.mode === 'upcoming' ? '' : [formatProgressDetail(event), event.restText].filter(Boolean).join(' · ');
 
     const detailSuffixHtml = detail
         ? `<span class="status-detail-suffix"> · ${escapeHtml(detail)}</span>`
@@ -95,11 +96,11 @@ export function renderStatus() {
     const safeSubject = escapeHtml(event.subject);
     const safeLabel = escapeHtml(event.label);
 
-    const key = `${state.settings.timerStyle}|${event.type}|${event.mode}|${event.subject}|${event.day}|${event.index}|${title}|${bounce}`;
+    const key = `${effectiveTimer(state.settings).style}|${event.type}|${event.mode}|${event.subject}|${event.day}|${event.index}|${title}|${bounce}`;
 
     if (home.dataset.key !== key) {
         let timerHtml;
-        const style = state.settings.timerStyle;
+        const style = effectiveTimer(state.settings).style;
 
         if (style === 'bar') {
             const fillColor = event.type === 'lesson' ? 'var(--lesson-color)' : 'var(--break-color)';
@@ -191,7 +192,7 @@ export function renderStatus() {
         const inline = home.querySelector('.status-detail-inline');
         if (inline) inline.textContent = detail ? `· ${detail}` : '';
 
-        const style = state.settings.timerStyle;
+        const style = effectiveTimer(state.settings).style;
         if (style === 'ring') {
             const ring = home.querySelector('.ring-fg');
             if (ring) {
