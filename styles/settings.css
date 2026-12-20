@@ -77,9 +77,12 @@
     letter-spacing: -0.005em;
     text-align: left;
     cursor: pointer;
+    border-radius: inherit;
+    -webkit-tap-highlight-color: transparent;
     transition: background 0.15s ease;
 }
-.settings-section__header:hover { background: var(--settings-surface-2); }
+@media (hover: hover) { .settings-section__header:hover { background: var(--settings-surface-2); } }
+.settings-section[hidden] { display: none; }
 .settings-section__header:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .settings-section__chevron {
@@ -130,46 +133,36 @@
 }
 
 .settings-footer {
-    flex-shrink: 0;
     display: flex;
     gap: 8px;
-    padding: 14px 20px 18px;
-    border-top: 1px solid var(--border);
+    margin-top: auto;
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
 }
 
-.reset-btn {
-    flex: 1;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--text-muted);
-    font-weight: 600;
-    font-size: 0.85rem;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-.reset-btn:hover {
-    background: var(--settings-surface-2);
-    color: var(--text);
-    border-color: var(--accent);
-}
-
+/* Кнопки внизу настроек («Сбросить» и GitHub) — одна форма, один размер */
+.reset-btn,
 .github-link {
+    flex: 1 1 0;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 10px 14px;
-    border-radius: 10px;
+    min-height: 42px;
+    padding: 10px 12px;
+    border-radius: 0;
     border: 1px solid var(--border);
     background: transparent;
     color: var(--text-muted);
-    text-decoration: none;
-    font-size: 0.85rem;
+    font-family: inherit;
     font-weight: 600;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
     transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
+.reset-btn:hover,
 .github-link:hover {
     background: var(--settings-surface-2);
     color: var(--text);
@@ -185,18 +178,6 @@
     line-height: 1.45;
     color: var(--text-muted);
 }
-
-
-.setting-subgroup {
-    display: none;
-    flex-direction: column;
-    gap: 14px;
-    padding: 12px;
-    border-radius: 10px;
-    background: var(--settings-surface-2);
-    border: 1px solid var(--border);
-}
-.setting-subgroup.visible { display: flex; }
 
 .setting-label {
     font-size: 0.75rem;
@@ -257,7 +238,7 @@
     padding: 4px;
     gap: 4px;
 }
-.segmented-wrap { flex-wrap: wrap; }
+
 .seg-btn {
     flex: 1 1 auto;
     padding: 8px 12px;
@@ -272,25 +253,6 @@
 }
 .seg-btn.active { background: var(--accent); color: var(--accent-text); }
 
-.color-row { display: flex; align-items: center; gap: 12px; }
-.color-row input[type="color"] {
-    width: 48px; height: 38px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    cursor: pointer;
-    padding: 3px;
-    background: var(--settings-surface-2);
-}
-.color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-.color-row input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }
-.color-value {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-}
-
 .num-input {
     width: 58px;
     padding: 2px 6px;
@@ -298,7 +260,7 @@
     border: 1px solid var(--border);
     background: var(--settings-surface-solid);
     color: var(--text);
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 0.85rem;
     text-align: center;
     outline: none;
@@ -358,88 +320,6 @@ input[type="range"]::-moz-range-thumb {
     background: var(--accent);
     cursor: pointer;
     border: 2px solid var(--settings-surface-solid);
-}
-
-.dual-slider-desktop { display: block; }
-.dual-slider-mobile { display: none; }
-
-.dual-slider-labels {
-    display: flex;
-    justify-content: space-between;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    padding: 0 4px;
-    margin-bottom: 4px;
-}
-
-.dual-slider {
-    position: relative;
-    height: 26px;
-    padding: 0 8px;
-}
-.dual-slider::before {
-    content: '';
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    top: 50%;
-    height: 6px;
-    margin-top: -3px;
-    border-radius: 100px;
-    background: var(--border);
-    z-index: 0;
-}
-.dual-slider input[type="range"] {
-    position: absolute;
-    top: 0;
-    left: 8px;
-    right: 8px;
-    width: calc(100% - 16px);
-    height: 26px;
-    margin: 0;
-    background: transparent;
-    pointer-events: none;
-    -webkit-appearance: none;
-    appearance: none;
-    z-index: 1;
-}
-.dual-slider input[type="range"]::-webkit-slider-runnable-track {
-    height: 6px;
-    background: transparent;
-    border: none;
-}
-.dual-slider input[type="range"]::-moz-range-track {
-    height: 6px;
-    background: transparent;
-    border: none;
-}
-.dual-slider input[type="range"]::-webkit-slider-thumb {
-    pointer-events: auto;
-    -webkit-appearance: none;
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    margin-top: -7px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--settings-surface-solid);
-    cursor: grab;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-}
-.dual-slider input[type="range"]::-moz-range-thumb {
-    pointer-events: auto;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--settings-surface-solid);
-    cursor: grab;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-}
-.dual-slider input[type="range"]:focus-visible::-webkit-slider-thumb {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
 }
 
 .confirm-overlay {

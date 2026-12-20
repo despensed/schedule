@@ -1,0 +1,101 @@
+/* ===== Стекло: матовые стеклянные панели поверх цветного фона (CSS-приближение Liquid Glass) ===== */
+[data-preset="glass"] {
+    --bg: #cdddfb;
+    --glass-bg:
+        radial-gradient(60% 42% at 12% 8%, #ffc9dc 0, transparent 70%),
+        radial-gradient(55% 45% at 92% 18%, #b6e2ff 0, transparent 70%),
+        radial-gradient(70% 50% at 75% 96%, #ffe3b8 0, transparent 70%),
+        radial-gradient(50% 40% at 4% 88%, #d3c6ff 0, transparent 70%);
+    --surface: rgba(255, 255, 255, .34); --surface-strong: rgba(255, 255, 255, .55); --surface-solid: rgba(236, 242, 255, .9);
+    --settings-surface-strong: rgba(255, 255, 255, .55); --settings-surface-solid: rgba(236, 242, 255, .9); --settings-surface-2: rgba(255, 255, 255, .42);
+    --text: #10203a; --text-muted: #4b5c78; --border: rgba(255, 255, 255, .7); --ring-bg: rgba(16, 32, 58, .12);
+    --shadow: none; --hi: rgba(255, 255, 255, .85); --lo: rgba(16, 32, 58, .14);
+    --glass-fill: linear-gradient(115deg, rgba(255, 255, 255, calc(.5 * var(--glass-sheen, 1))) 0%, rgba(255, 255, 255, calc(.12 * var(--glass-sheen, 1))) 38%, rgba(255, 255, 255, calc(.22 * var(--glass-sheen, 1))) 100%);
+    --glass-drop: 0 14px 34px rgba(30, 60, 120, .18); --frost-max: .55;
+}
+[data-preset="glass"][data-theme="dark"] {
+    --bg: #0a0f20;
+    --glass-bg:
+        radial-gradient(60% 42% at 12% 8%, #4a2a8a 0, transparent 70%),
+        radial-gradient(55% 45% at 92% 18%, #0f4f86 0, transparent 70%),
+        radial-gradient(70% 50% at 75% 96%, #8a2a62 0, transparent 70%),
+        radial-gradient(50% 40% at 4% 88%, #0b6a72 0, transparent 70%);
+    --surface: rgba(255, 255, 255, .08); --surface-strong: rgba(255, 255, 255, .15); --surface-solid: rgba(24, 30, 52, .92);
+    --settings-surface-strong: rgba(255, 255, 255, .14); --settings-surface-solid: rgba(24, 30, 52, .92); --settings-surface-2: rgba(255, 255, 255, .09);
+    --text: #eef3ff; --text-muted: #9fb0cf; --border: rgba(255, 255, 255, .22); --ring-bg: rgba(255, 255, 255, .14);
+    --hi: rgba(255, 255, 255, .28); --lo: rgba(0, 0, 0, .4);
+    --glass-fill: linear-gradient(115deg, rgba(255, 255, 255, calc(.2 * var(--glass-sheen, 1))) 0%, rgba(255, 255, 255, calc(.04 * var(--glass-sheen, 1))) 38%, rgba(255, 255, 255, calc(.09 * var(--glass-sheen, 1))) 100%);
+    --glass-drop: 0 14px 34px rgba(0, 0, 0, .4); --frost-max: .22;
+}
+
+/* Цветной фон лежит на отдельном слое, чтобы стекло было что размывать */
+[data-preset="glass"] body { background-image: none; }
+[data-preset="glass"] body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--glass-bg); pointer-events: none; }
+[data-preset="glass"] .settings-panel, [data-preset="glass"] .settings-panel.open {
+    background-color: var(--bg); background-image: var(--glass-bg); border: 0; box-shadow: none;
+}
+
+/* Большие панели — настоящее стекло: размытие фона, блик, светлая кромка */
+[data-preset="glass"] :is(#home, #schedule-view, .settings-section) {
+    background-color: rgb(255 255 255 / calc(var(--glass-frost, 0) * var(--frost-max, .5))); background-image: var(--glass-fill);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+    border: 1px solid var(--border); border-radius: 28px;
+    box-shadow: inset 0 1.5px 0 var(--hi), inset 0 -1px 0 var(--lo), var(--glass-drop);
+}
+[data-preset="glass"] #header-title { text-transform: none; font-weight: 700; letter-spacing: -.035em; }
+[data-preset="glass"] .today-date::before { border-radius: 50%; }
+[data-preset="glass"] #schedule-view h2 { text-transform: none; letter-spacing: -.03em; }
+[data-preset="glass"] #home .section-title {
+    transform: none; border: 1px solid var(--border); border-radius: 99px; background: var(--surface-strong); color: var(--text); padding: 4px 14px;
+}
+
+/* дни — стеклянная капсула с пузырём-выделением */
+[data-preset="glass"] nav ul {
+    --slide-grow: 0px; padding: 4px; gap: 0; border: 1px solid var(--border); border-radius: 99px;
+    background-color: rgb(255 255 255 / calc(var(--glass-frost, 0) * var(--frost-max, .5))); background-image: var(--glass-fill);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+    box-shadow: inset 0 1.5px 0 var(--hi), inset 0 -1px 0 var(--lo), var(--glass-drop);
+}
+[data-preset="glass"] nav ul li a { padding: 10px 0; border-radius: 99px; font-family: var(--font-ui); text-transform: none; letter-spacing: 0; }
+[data-preset="glass"] nav ul li a.active, [data-preset="glass"] nav ul li a.active:hover { transform: scale(1.04); }
+[data-preset="glass"] nav ul .slide {
+    border: 0; border-radius: 99px; background: var(--accent);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 55%);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .6), inset 0 -2px 5px rgba(0, 0, 0, .18), 0 6px 16px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* строки — лёгкие стеклянные плашки внутри панели (без повторного размытия: дёшево для телефона) */
+[data-preset="glass"] .schedule-list { gap: 8px; }
+[data-preset="glass"] .schedule-list li, [data-preset="glass"] .schedule-list li:first-child {
+    border: 0; border-radius: 20px; padding: 12px 14px 12px 12px; background: var(--surface);
+    box-shadow: inset 0 1px 0 var(--hi), inset 0 -1px 0 var(--lo);
+}
+[data-preset="glass"] .schedule-list li.past { opacity: .5; }
+[data-preset="glass"] .schedule-list li.current {
+    background: var(--accent); background-image: linear-gradient(180deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 60%);
+    margin-inline: 0; transform: none;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), 0 8px 20px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+[data-preset="glass"] .schedule-list li.current :is(.lesson-num, .lesson-time, .lesson-subject) { color: var(--accent-text); }
+
+/* таймер — стеклянная трубка */
+[data-bar="glass"] .status-bar-track {
+    height: 14px; border: 1px solid var(--border); border-radius: 99px; background: var(--ring-bg);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, .2); overflow: hidden;
+}
+[data-bar="glass"] .status-bar-fill {
+    border-radius: 99px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 55%) !important;
+}
+
+[data-preset="glass"] :is(.menu-toggle, .settings-close) {
+    border: 1px solid var(--border); border-radius: 18px; background: var(--surface-strong);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+    box-shadow: inset 0 1.5px 0 var(--hi), inset 0 -1px 0 var(--lo), 0 6px 16px rgba(30, 60, 120, .16);
+}
+
+[data-preset="glass"] .temp-badge {
+    transform: none; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-strong); color: var(--text);
+    font-family: var(--font-ui); text-transform: none; letter-spacing: 0; box-shadow: inset 0 1px 0 var(--hi);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+}

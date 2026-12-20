@@ -1,3 +1,4 @@
+/** Индекс = Date.getDay(): воскресенье — 0. */
 export const DAYS_EN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 export const DAYS_RU = {
@@ -5,7 +6,9 @@ export const DAYS_RU = {
     tuesday: 'Вторник',
     wednesday: 'Среда',
     thursday: 'Четверг',
-    friday: 'Пятница'
+    friday: 'Пятница',
+    saturday: 'Суббота',
+    sunday: 'Воскресенье'
 };
 
 export const DAYS_SHORT = {
@@ -13,35 +16,42 @@ export const DAYS_SHORT = {
     tuesday: 'Вт',
     wednesday: 'Ср',
     thursday: 'Чт',
-    friday: 'Пт'
+    friday: 'Пт',
+    saturday: 'Сб',
+    sunday: 'Вс'
 };
 
 /** Часовой пояс школы: время считается по нему, а не по часам устройства. */
 export const SCHOOL_TIME_ZONE = 'Asia/Yekaterinburg';
 
-export const DAYS_ORDER = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+/** Все дни недели по порядку, с понедельника. */
+export const DAYS_ORDER = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+/** Дни, которые есть в основном расписании (schedule.json) и в таблице замен. */
+export const DEFAULT_DAYS = DAYS_ORDER.slice(0, 5);
 
 export const STORAGE_KEYS = {
     SETTINGS: 'app-settings',
     THEME: 'theme',
-    THEME_EXPLICIT: 'theme-explicit'
+    THEME_EXPLICIT: 'theme-explicit',
+    CUSTOM_SCHEDULE: 'custom-schedule-v1',
+    CUSTOM_BG: 'custom-bg-v1'
 };
 
 export const DEFAULT_SETTINGS = {
     theme: 'light',
     preset: 'blank',
-    timerStyle: 'bar',
-    signatureTimer: true,
-    barSkin: 'plain',
+    schedulePreset: 'default',
     accentColor: '#ff4b1f',
     lessonColor: '#ff4b1f',
     breakColor: '#2347ff',
     designVersion: 2,
     glowIntensity: 0,
-    heartOutlineColor: '#16140f',
-    heartOutlineCustom: false,
-    heartOutlineWidth: 1.5,
-    heartAnimation: 'none'
+    bgDim: 35,
+    bgBlur: 0,
+    glassBlur: 22,
+    glassFrost: 0,
+    glassSheen: 100
 };
 
 export function createDefaultSettings() {
@@ -49,11 +59,9 @@ export function createDefaultSettings() {
 }
 
 export const VALID = {
-    preset: ['blank', 'graphite', 'terminal', 'glass', 'retro', 'halloween', 'persona'],
+    preset: ['blank', 'graphite', 'glass'],
     theme: ['light', 'dark'],
-    timerStyle: ['bar', 'ring', 'clock', 'hearts', 'cells'],
-    barSkin: ['plain', 'stones', 'ascii', 'glass', 'loading', 'potion', 'slant'],
-    heartAnimation: ['none', 'bounce']
+    schedulePreset: ['default', 'custom']
 };
 
 
@@ -101,49 +109,23 @@ export const SUBJECT_ICON_MAP = {
     'государственный (башкирский) язык рб': 'languages'
 };
 
-const paint = c => ({ accentColor: c[0], lessonColor: c[0], breakColor: c[1], heartOutlineColor: '#16140f' });
+const paint = c => ({ accentColor: c[0], lessonColor: c[0], breakColor: c[1] });
 
-/** Пресет — набор значений, которые копируются в настройки; дальше их можно менять руками. */
+/** Тема — набор значений, которые копируются в настройки. Два варианта: светлый (слева) и тёмный (справа). */
 export const PRESETS = {
     blank: { label: 'Бланк', variants: [
-        { label: 'Светлая', set: { theme: 'light', ...paint(['#ff4b1f', '#2347ff']) } },
-        { label: 'Тёмная', set: { theme: 'dark', ...paint(['#ff4b1f', '#2347ff']) } }
+        { label: 'Светлая', bg: '#ece6d6', set: { theme: 'light', ...paint(['#ff4b1f', '#2347ff']) } },
+        { label: 'Тёмная', bg: '#17140f', set: { theme: 'dark', ...paint(['#ff4b1f', '#2347ff']) } }
     ] },
     graphite: { label: 'Графит', variants: [
-        { label: 'Известняк', set: { theme: 'light', ...paint(['#4a463e', '#9b8f78']) } },
-        { label: 'Сланец', set: { theme: 'dark', ...paint(['#cfcac0', '#8b8678']) } }
+        { label: 'Известняк', bg: '#d6d1c7', set: { theme: 'light', ...paint(['#4a463e', '#9b8f78']) } },
+        { label: 'Сланец', bg: '#1b1c1e', set: { theme: 'dark', ...paint(['#cfcac0', '#8b8678']) } }
     ] },
     glass: { label: 'Стекло', variants: [
-        { label: 'Светлая', set: { theme: 'light', ...paint(['#2f6bff', '#ff8a3d']) } },
-        { label: 'Тёмная', set: { theme: 'dark', ...paint(['#6ea8ff', '#ffb36b']) } }
-    ] },
-    persona: { label: 'Персона', variants: [
-        { label: 'Алый', set: { theme: 'dark', ...paint(['#e60012', '#ffffff']) } },
-        { label: 'Золото', set: { theme: 'dark', ...paint(['#ffd400', '#ff6a00']) } },
-        { label: 'Синий', set: { theme: 'dark', ...paint(['#00aaff', '#7df9ff']) } }
-    ] },
-    halloween: { label: 'Хэллоуин', variants: [
-        { label: 'Ночь', set: { theme: 'dark', ...paint(['#ff7a00', '#8b5cf6']) } },
-        { label: 'Свеча', set: { theme: 'light', ...paint(['#e85d04', '#6a2c91']) } }
-    ] },
-    retro: { label: 'Ретро', variants: [
-        { label: 'Классика', set: { theme: 'light', ...paint(['#000080', '#008080']) } },
-        { label: 'Ночь', set: { theme: 'dark', ...paint(['#4cc9f0', '#f72585']) } }
-    ] },
-    terminal: { label: 'Терминал', variants: [
-        { label: 'Зелёный', set: { theme: 'dark', ...paint(['#39ff88', '#00c8ff']) } },
-        { label: 'Янтарь', set: { theme: 'dark', ...paint(['#ffb000', '#ff6a3d']) } }
+        { label: 'Светлое', bg: '#cdddfb', set: { theme: 'light', ...paint(['#2b6bff', '#ff6b3d']) } },
+        { label: 'Тёмное', bg: '#0a0f20', set: { theme: 'dark', ...paint(['#5b9bff', '#ff9a6b']) } }
     ] }
 };
 
-/** Фирменный таймер каждой темы: тип и оформление полосы. */
-export const SIGNATURE = {
-    blank: { style: 'bar', bar: 'plain' }, graphite: { style: 'bar', bar: 'stones' }, terminal: { style: 'bar', bar: 'ascii' },
-    glass: { style: 'bar', bar: 'glass' }, retro: { style: 'bar', bar: 'loading' }, halloween: { style: 'bar', bar: 'potion' },
-    persona: { style: 'bar', bar: 'slant' }
-};
-
-/** Какой таймер реально показывать: фирменный темы или выбранный вручную. */
-export function effectiveTimer(s) {
-    return s.signatureTimer ? (SIGNATURE[s.preset] || SIGNATURE.blank) : { style: s.timerStyle, bar: s.barSkin };
-}
+/** Оформление полосы таймера у каждой темы. */
+export const BAR_SKIN = { blank: 'plain', graphite: 'stones', glass: 'glass' };

@@ -1,0 +1,37 @@
+/* Движение: только transform/opacity/clip-path, у каждой темы свой вход строк */
+.schedule-list.is-entering li { animation: m-fade .35s ease backwards; animation-delay: calc(var(--n, 0) * 45ms); }
+@keyframes m-fade { from { opacity: 0; translate: 0 8px; } }
+@keyframes m-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes m-drop { from { opacity: 0; translate: 0 -18px; rotate: -2deg; } }
+
+[data-preset="blank"] .schedule-list.is-entering li { animation: m-draw .6s ease backwards; animation-delay: calc(var(--n, 0) * 70ms); }
+
+[data-preset="graphite"] .schedule-list.is-entering li { animation: m-drop .55s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--n, 0) * 60ms); }
+
+/* Урок закончился: зачёркивание проступает, строка гаснет */
+.schedule-list li.just-done { animation: m-dim .8s ease backwards; }
+.schedule-list li.just-done .lesson-subject { animation: m-strike .8s ease backwards; }
+@keyframes m-dim { from { opacity: 1; } }
+@keyframes m-strike { from { text-decoration-color: transparent; } }
+
+/* Загрузка: скелетон вместо пустоты */
+.sk { position: relative; overflow: hidden; border-radius: 6px; background: var(--ring-bg); }
+.sk::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .3), transparent); transform: translateX(-100%); animation: m-sheen 1.3s ease-in-out infinite; }
+@keyframes m-sheen { to { transform: translateX(100%); } }
+.sk-chip { width: 90px; height: 22px; margin: 4px auto 18px; }
+.sk-time { width: 62%; height: 46px; margin-bottom: 18px; }
+.sk-bar { height: 16px; }
+.sk-title { width: 45%; height: 30px; margin-bottom: 16px; }
+.sk-row { height: 52px; margin-bottom: 10px; }
+
+.settings-panel .seg-btn, .settings-panel .mini-btn { transition: scale .15s ease; }
+.settings-panel .seg-btn:active, .settings-panel .mini-btn:active { scale: .95; }
+
+@media (prefers-reduced-motion: reduce) {
+    .schedule-list li,
+.schedule-list.is-entering li,
+#header-title,
+#home,
+#schedule-view,
+.sk::after { animation: none !important; }
+}

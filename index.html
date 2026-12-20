@@ -11,24 +11,33 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Ruslan+Display&family=Russo+One&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet"></noscript>
 
-    <link rel="stylesheet" href="styles/base.css">
-    <link rel="stylesheet" href="styles/header.css">
-    <link rel="stylesheet" href="styles/status.css">
-    <link rel="stylesheet" href="styles/schedule.css">
-    <link rel="stylesheet" href="styles/settings.css">
-    <link rel="stylesheet" href="styles/responsive.css">
-    <link rel="stylesheet" href="styles/theme.css">
-    <link rel="stylesheet" href="styles/settings-page.css">
-    <link rel="stylesheet" href="styles/halloween.css">
-    <link rel="stylesheet" href="styles/persona.css">
-    <link rel="stylesheet" href="styles/graphite.css">
-    <link rel="stylesheet" href="styles/theme-cards.css">
+    <link rel="stylesheet" href="styles/bundle.css">
 
+    <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
 
+    <script>
+        // Режим превью темы внутри карусели: настройки берутся из адреса и живут только в памяти,
+        // «текущее» время зафиксировано (среда, 08:58), настройки пользователя не затрагиваются.
+        (function () {
+            var q = new URLSearchParams(location.search), id = q.get('preview');
+            if (!id) return;
+            window.__preview = true;
+            window.__previewWall = new Date(2026, 9, 21, 8, 58, 0).getTime();
+            window.__previewStart = Date.now();
+            // Настройки превью живут только в памяти этого окна (см. js/storage.js и ниже),
+            // поэтому превью не читает и не портит настоящие настройки пользователя.
+            var mem = window.__previewMem = {};
+            var a = '#' + (q.get('a') || 'ff4b1f'), b = '#' + (q.get('b') || '2347ff'), th = q.get('theme') === 'dark' ? 'dark' : 'light';
+            mem['app-settings'] = JSON.stringify({ designVersion: 2, preset: id, theme: th, accentColor: a, lessonColor: a, breakColor: b });
+            mem['theme'] = th; mem['theme-explicit'] = '1';
+            document.documentElement.setAttribute('data-preview', '1');
+        })();
+    </script>
     <script>
         (function () {
             var SETTINGS_KEY = 'app-settings';
@@ -51,11 +60,19 @@
                 return (0.2126 * x.r + 0.7152 * x.g + 0.0722 * x.b) > 160 ? '#0f172a' : '#ffffff';
             }
 
+            // В превью читаем из памяти окна, иначе — из localStorage (то же правило, что в js/storage.js).
+            var LS = {
+                getItem: function (k) {
+                    var m = window.__previewMem;
+                    if (m) return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null;
+                    try { return localStorage.getItem(k); } catch (e) { return null; }
+                }
+            };
             var parsed = {};
-            try { parsed = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (e) {}
+            try { parsed = JSON.parse(LS.getItem(SETTINGS_KEY) || '{}') || {}; } catch (e) {}
 
-            var explicit = localStorage.getItem(THEME_EXPLICIT_KEY) === '1';
-            var savedTheme = localStorage.getItem(THEME_KEY);
+            var explicit = LS.getItem(THEME_EXPLICIT_KEY) === '1';
+            var savedTheme = LS.getItem(THEME_KEY);
             var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
             var THEME_VALUES = ['light', 'dark'];
@@ -65,9 +82,20 @@
 
             var root = document.documentElement;
             var s = root.style;
-            root.setAttribute('data-preset', (parsed.preset === 'graphite' || parsed.preset === 'terminal' || parsed.preset === 'glass' || parsed.preset === 'retro' || parsed.preset === 'halloween' || parsed.preset === 'persona') ? parsed.preset : 'blank');
+            // Список должен совпадать с VALID.preset в js/constants.js
+            var PRESET_IDS = ['blank', 'graphite', 'glass'];
+            // Удалённая тема в сохранённых настройках: игнорируем её цвета, js/settings.js всё сбросит.
+            if (parsed.preset && PRESET_IDS.indexOf(parsed.preset) < 0) parsed = {};
+            root.setAttribute('data-preset', PRESET_IDS.indexOf(parsed.preset) >= 0 ? parsed.preset : 'blank');
 
             root.setAttribute('data-theme', theme);
+
+            // Своё фоновое изображение (js/background.js): ставим сразу, чтобы фон не мигал.
+            var bgImage = LS.getItem('custom-bg-v1');
+            if (bgImage) {
+                s.setProperty('--bg-image', 'url("' + bgImage + '")');
+                root.setAttribute('data-bg', 'on');
+            }
 
             // Нативные элементы (полосы прокрутки, дорожки ползунков,
             // диалог выбора цвета) берут схему из color-scheme,
@@ -81,7 +109,6 @@
             }
             if (isHex(parsed.lessonColor)) s.setProperty('--lesson-color-override', parsed.lessonColor);
             if (isHex(parsed.breakColor)) s.setProperty('--break-color-override', parsed.breakColor);
-            if (isHex(parsed.heartOutlineColor)) s.setProperty('--heart-outline-override', parsed.heartOutlineColor);
 
             var glowRaw = parsed.glowIntensity;
             var glowNum = 0;
@@ -96,25 +123,24 @@
             } else {
                 root.setAttribute('data-glow', 'off');
             }
-
-            var how = parsed.heartOutlineWidth;
-            if (typeof how !== 'number' || !isFinite(how)) how = 1.5;
-            s.setProperty('--heart-outline-width', clamp(how, 0, 4) + 'px');
         })();
     </script>
 </head>
 <body>
+    <div id="bg-layer" aria-hidden="true"></div>
     <button id="menu-toggle" class="menu-toggle" type="button"
-            aria-label="Настройки"
+            aria-label="Темы и настройки"
             aria-haspopup="dialog"
             aria-controls="settings-panel"
             aria-expanded="false">
         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
+            <path d="M12 3C7 3 3 6.8 3 11.5S7 21 11.5 21c1.6 0 2.2-.9 1.8-2-.4-1.1.2-2.3 1.6-2.3H17c2.2 0 4-1.7 4-3.9C21 6.9 17 3 12 3z"></path>
+            <circle cx="7.6" cy="11.2" r="1.1" fill="currentColor" stroke="none"></circle>
+            <circle cx="10.2" cy="7.4" r="1.1" fill="currentColor" stroke="none"></circle>
+            <circle cx="14.6" cy="7.2" r="1.1" fill="currentColor" stroke="none"></circle>
+            <circle cx="17.2" cy="10.6" r="1.1" fill="currentColor" stroke="none"></circle>
         </svg>
     </button>
 
@@ -143,116 +169,91 @@
                 <div class="settings-section__body">
                     <div class="settings-section__inner">
                         <div class="setting-group">
-                            <div class="theme-shelf" id="theme-switch" role="group" aria-label="Тема">
-                                <button data-tp="blank" class="seg-btn theme-card tc-blank" type="button">
-                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
-                                    <span class="tc-name">Бланк</span>
-                                </button>
-                                <button data-tp="graphite" class="seg-btn theme-card tc-graphite" type="button">
-                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
-                                    <span class="tc-name">Графит</span>
-                                </button>
-                                <button data-tp="terminal" class="seg-btn theme-card tc-terminal" type="button">
-                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
-                                    <span class="tc-name">Терминал</span>
-                                </button>
-                                <button data-tp="glass" class="seg-btn theme-card tc-glass" type="button">
-                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
-                                    <span class="tc-name">Стекло</span>
-                                </button>
-                                <button data-tp="retro" class="seg-btn theme-card tc-retro" type="button">
-                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
-                                    <span class="tc-name">Ретро</span>
-                                </button>
-                                <button data-tp="halloween" class="seg-btn theme-card tc-halloween" type="button">
-                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
-                                    <span class="tc-name">Хэллоуин</span>
-                                </button>
-                                <button data-tp="persona" class="seg-btn theme-card tc-persona" type="button">
-                                    <span class="tc-preview" aria-hidden="true"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></span>
-                                    <span class="tc-name">Персона</span>
-                                </button>
-                            </div>
+                            <div class="theme-shelf" id="theme-switch" role="group" aria-label="Тема"></div>
                         </div>
+                    </div>
+                </div>
+            </section>
 
-                        <div class="setting-subgroup" id="variant-settings">
-                            <div class="setting-group">
-                                <div class="segmented" id="variant-switch" role="group" aria-label="Вариант темы"></div>
-                            </div>
+            <section class="settings-section" id="glass-section" data-open="true" hidden>
+                <button class="settings-section__header" type="button" aria-expanded="true">
+                    <span>Стекло</span>
+                    <span class="settings-section__chevron" aria-hidden="true">›</span>
+                </button>
+                <div class="settings-section__body">
+                    <div class="settings-section__inner">
+                        <div class="rng-box">
+                            <label class="bg-slider" for="gl-blur"><span>Размытие</span><output id="gl-blur-out"></output></label>
+                            <input type="range" id="gl-blur" min="0" max="40" step="1">
+                            <label class="bg-slider" for="gl-frost"><span>Матовость</span><output id="gl-frost-out"></output></label>
+                            <input type="range" id="gl-frost" min="0" max="100" step="5">
+                            <label class="bg-slider" for="gl-sheen"><span>Блик</span><output id="gl-sheen-out"></output></label>
+                            <input type="range" id="gl-sheen" min="0" max="100" step="5">
                         </div>
-
                     </div>
                 </div>
             </section>
 
             <section class="settings-section" data-open="true">
                 <button class="settings-section__header" type="button" aria-expanded="true">
-                    <span>Таймер</span>
+                    <span>Фон</span>
                     <span class="settings-section__chevron" aria-hidden="true">›</span>
                 </button>
                 <div class="settings-section__body">
                     <div class="settings-section__inner">
-                        <label class="switch-row" for="signature-timer">
-                            <span><strong>Сигнатурный таймер</strong><small>Свой таймер у каждой темы</small></span>
-                            <input type="checkbox" id="signature-timer" class="switch">
-                        </label>
-
-                        <div class="timer-custom" id="timer-custom">
-                            <p class="setting-hint">Свой таймер или таймер из другой темы</p>
-                        <div class="setting-group">
-                            <div class="segmented segmented-wrap" id="style-switch" role="group" aria-label="Стиль таймера">
-                                <button data-style="bar" class="seg-btn" type="button">Полоса</button>
-                                <button data-style="ring" class="seg-btn" type="button">Кольцо</button>
-                                <button data-style="clock" class="seg-btn" type="button">Часы</button>
-                                <button data-style="hearts" class="seg-btn" type="button">Сердечки</button>
-                                <button data-style="cells" class="seg-btn" type="button">Клетки</button>
+                        <div class="bg-row">
+                            <span class="bg-thumb" id="bg-thumb" aria-hidden="true"></span>
+                            <div class="bg-actions">
+                                <button type="button" class="mini-btn" id="bg-pick">Выбрать изображение</button>
+                                <button type="button" class="mini-btn" id="bg-remove" hidden>Убрать</button>
+                                <input type="file" id="bg-file" accept="image/*" hidden>
                             </div>
                         </div>
-                            <div class="setting-group">
-                                <div class="segmented segmented-wrap" id="skin-switch" role="group" aria-label="Оформление полосы">
-                                    <button data-skin="plain" class="seg-btn" type="button">Обычная</button>
-                                    <button data-skin="stones" class="seg-btn" type="button">Камни</button>
-                                    <button data-skin="ascii" class="seg-btn" type="button">Консоль</button>
-                                    <button data-skin="glass" class="seg-btn" type="button">Стекло</button>
-                                    <button data-skin="loading" class="seg-btn" type="button">Загрузка</button>
-                                    <button data-skin="potion" class="seg-btn" type="button">Зелье</button>
-                                    <button data-skin="slant" class="seg-btn" type="button">Косая</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="setting-subgroup" id="heart-settings">
-                            <div class="setting-group">
-                                <label class="setting-label" for="heart-outline-color">Обводка сердец</label>
-                                <div class="color-row">
-                                    <input type="color" id="heart-outline-color" value="#6366f1">
-                                    <span class="color-value" id="heart-outline-color-value">#6366f1</span>
-                                    <button type="button" id="heart-outline-reset" class="mini-btn" title="Взять цвет урока">Авто</button>
-                                </div>
-                            </div>
-                            <div class="setting-group">
-                                <span class="setting-label">Анимация сердец</span>
-                                <div class="segmented" id="heart-anim-switch" role="group" aria-label="Анимация сердец">
-                                    <button data-heart-anim="none" class="seg-btn" type="button">Выкл.</button>
-                                    <button data-heart-anim="bounce" class="seg-btn" type="button">Подпрыгивание</button>
-                                </div>
-                            </div>
+                        <p class="setting-hint" id="bg-msg" role="status"></p>
+                        <div class="bg-controls" id="bg-controls" hidden>
+                            <label class="bg-slider" for="bg-dim"><span>Затемнение</span><output id="bg-dim-out"></output></label>
+                            <input type="range" id="bg-dim" min="0" max="90" step="5">
+                            <label class="bg-slider" for="bg-blur"><span>Размытие</span><output id="bg-blur-out"></output></label>
+                            <input type="range" id="bg-blur" min="0" max="20" step="1">
                         </div>
                     </div>
                 </div>
             </section>
 
+            <section class="settings-section" data-open="true">
+                <button class="settings-section__header" type="button" aria-expanded="true">
+                    <span>Расписание</span>
+                    <span class="settings-section__chevron" aria-hidden="true">›</span>
+                </button>
+                <div class="settings-section__body">
+                    <div class="settings-section__inner">
+                        <div class="setting-group">
+                            <div class="segmented" id="schedule-preset" role="group" aria-label="Пресет расписания">
+                                <button data-sp="default" class="seg-btn" type="button">По умолчанию</button>
+                                <button data-sp="custom" class="seg-btn" type="button">Своё</button>
+                            </div>
+                        </div>
 
-        </div>
+                        <div class="custom-editor" id="custom-editor" hidden>
+                            <div class="setting-group">
+                                <span class="setting-label">Дни недели</span>
+                                <div class="cs-chips" id="cs-days" role="group" aria-label="Дни недели"></div>
+                            </div>
+                            <div class="cs-list" id="cs-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-        <div class="settings-footer">
-            <button id="reset-settings" class="reset-btn" type="button">Сбросить настройки</button>
-            <a href="https://github.com/despensed/schedule" target="_blank" rel="noopener noreferrer" class="github-link">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.7.12 2.5.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.93-2.33 4.8-4.56 5.05.36.32.68.95.68 1.91 0 1.38-.01 2.5-.01 2.84 0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/>
-                </svg>
-                <span>GitHub</span>
-            </a>
+            <div class="settings-footer">
+                <button id="reset-settings" class="reset-btn" type="button">Сбросить настройки</button>
+                <a href="https://github.com/despensed/schedule" target="_blank" rel="noopener noreferrer" class="github-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.7.12 2.5.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.93-2.33 4.8-4.56 5.05.36.32.68.95.68 1.91 0 1.38-.01 2.5-.01 2.84 0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/>
+                    </svg>
+                    <span>GitHub</span>
+                </a>
+            </div>
         </div>
     </aside>
 
@@ -271,15 +272,6 @@
             <button type="button" id="header-title" title="К сегодняшнему дню">Расписание</button>
         </h1>
         <p id="today-date" class="today-date"></p>
-        <nav aria-label="Дни недели">
-            <ul>
-                <li><a href="#monday" data-day="monday">Пн</a></li>
-                <li><a href="#tuesday" data-day="tuesday">Вт</a></li>
-                <li><a href="#wednesday" data-day="wednesday">Ср</a></li>
-                <li><a href="#thursday" data-day="thursday">Чт</a></li>
-                <li><a href="#friday" data-day="friday">Пт</a></li>
-            </ul>
-        </nav>
     </header>
 
     <div id="temp-badge" class="temp-badge" role="status" hidden></div>
@@ -293,9 +285,25 @@
         </noscript>
         <section id="home">
             <h2 class="section-title">Сейчас</h2>
-            <p class="status-text-only">Загрузка...</p>
+            <div class="sk sk-chip" aria-hidden="true"></div>
+            <div class="sk sk-time" aria-hidden="true"></div>
+            <div class="sk sk-bar" aria-hidden="true"></div>
+        </section>
+        <section id="schedule-view" aria-hidden="true">
+            <div class="sk sk-title"></div>
+            <div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div>
         </section>
     </main>
+
+    <nav class="day-nav" aria-label="Дни недели">
+        <ul>
+            <li><a href="#monday" data-day="monday">Пн</a></li>
+            <li><a href="#tuesday" data-day="tuesday">Вт</a></li>
+            <li><a href="#wednesday" data-day="wednesday">Ср</a></li>
+            <li><a href="#thursday" data-day="thursday">Чт</a></li>
+            <li><a href="#friday" data-day="friday">Пт</a></li>
+        </ul>
+    </nav>
 
     <script type="module" src="js/main.js"></script>
 </body>

@@ -1,0 +1,34 @@
+/* ===== Полоса дня ===== */
+.day-strip { position: relative; display: flex; align-items: center; height: 14px; margin: 12px 2px 0; }
+.day-strip[hidden] { display: none; }
+.ds-lesson { height: 8px; background: var(--ring-bg); transition: background-color .4s, transform .3s; }
+.ds-gap { height: 2px; background: var(--ring-bg); opacity: .7; }
+.ds-lesson[data-st="past"] { background: var(--text-muted); opacity: .55; }
+.ds-lesson[data-st="current"] { background: var(--accent); }
+.ds-now { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--text); transition: left 1s linear; z-index: 2; }
+.ds-now[hidden] { display: none; }
+[data-preset="blank"] .ds-lesson { border: 1.5px solid var(--text); background: transparent; box-sizing: border-box; height: 10px; }
+[data-preset="blank"] .ds-lesson[data-st="past"] { background: repeating-linear-gradient(135deg, var(--text-muted) 0 3px, transparent 3px 6px); opacity: 1; }
+[data-preset="blank"] .ds-lesson[data-st="current"] { background: var(--accent); }
+[data-preset="graphite"] .ds-lesson { height: 10px; margin: 0 1.5px; border-radius: 5px 3px 5px 4px; }
+[data-preset="graphite"] .ds-gap { display: none; }
+
+/* ===== Последние 5 минут и перемена ===== */
+@keyframes m-pulse { 50% { opacity: .6; } }
+
+#home.is-ending .status-bar-fill { filter: saturate(1.25); }
+
+/* ── Дата в заголовке дня ── */
+#schedule-view h2 .day-date { margin-left: .35em; font-weight: 400; font-size: .8em; opacity: .6; white-space: nowrap; }
+
+/* ── Строки уроков доступны с клавиатуры ── */
+.schedule-list li:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* ── Заметка к уроку, который заменили ── */
+.lesson-note.stale { border-style: solid; }
+
+/* ── Плашка с замечанием о заменах (таблица недоступна / данные из кэша) ── */
+.temp-badge.is-warn { opacity: .9; font-style: italic; }
+
+/* ── Превью темы: один статичный кадр, без анимаций и переходов ── */
+html[data-preview] *, html[data-preview] *::before, html[data-preview] *::after { animation: none !important; transition: none !important; }

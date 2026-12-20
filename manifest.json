@@ -1,0 +1,12 @@
+{
+  "name": "Расписание",
+  "short_name": "Расписание",
+  "description": "Расписание уроков с заменами и таймером",
+  "lang": "ru",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#ece6d8",
+  "theme_color": "#ece6d8",
+  "icons": [{ "src": "icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }]
+}

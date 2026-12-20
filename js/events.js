@@ -1,14 +1,8 @@
 import { state } from './state.js';
 import { DAYS_ORDER, DAYS_SHORT } from './constants.js';
-import { getBellLabel } from './schedule.js';
+import { getBellLabel, activeDays } from './schedule.js';
 import { dayModel, phaseAt } from './day.js';
-
-function plural(n, forms) {
-    const m10 = n % 10, m100 = n % 100;
-    if (m10 === 1 && m100 !== 11) return forms[0];
-    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return forms[1];
-    return forms[2];
-}
+import { plural } from './utils.js';
 
 const restText = rest => (rest > 0 ? `ещё ${rest} ${plural(rest, ['урок', 'урока', 'уроков'])}` : 'последний урок');
 
@@ -54,28 +48,31 @@ function todayEvent(model, sec) {
 
 export function getNextEvent(now, selected) {
     if (!state.schedule) return null;
+    const days = activeDays();
     const todayIdx = (now.getDay() + 6) % 7;
-    const isWeekend = todayIdx >= 5;
-    const todayName = isWeekend ? null : DAYS_ORDER[todayIdx];
+    const todayName = DAYS_ORDER[todayIdx];
     const sec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
 
-    if (selected && selected !== todayName && DAYS_ORDER.includes(selected)) {
+    if (selected && days.includes(selected)) {
+        // В выбранный день уроков нет (в том числе сегодня — например, «выходной» из таблицы).
         if (!dayModel(selected).count) return { mode: 'empty', day: selected };
-        let offset = DAYS_ORDER.indexOf(selected) - todayIdx;
-        if (offset <= 0) offset += 7;
-        const ev = upcomingOn(selected, sec, offset);
-        if (ev) return ev;
+        if (selected !== todayName) {
+            let offset = DAYS_ORDER.indexOf(selected) - todayIdx;
+            if (offset <= 0) offset += 7;
+            const ev = upcomingOn(selected, sec, offset);
+            if (ev) return ev;
+        }
     }
 
-    if (!isWeekend) {
+    if (days.includes(todayName)) {
         const ev = todayEvent(dayModel(todayName), sec);
         if (ev) return { ...ev, day: todayName };
     }
 
     for (let offset = 1; offset <= 7; offset++) {
-        const nextIdx = (todayIdx + offset) % 7;
-        if (nextIdx >= 5) continue;
-        const ev = upcomingOn(DAYS_ORDER[nextIdx], sec, offset);
+        const next = DAYS_ORDER[(todayIdx + offset) % 7];
+        if (!days.includes(next)) continue;
+        const ev = upcomingOn(next, sec, offset);
         if (ev) return ev;
     }
     return null;

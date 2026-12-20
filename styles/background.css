@@ -1,0 +1,44 @@
+/* Своё фоновое изображение (js/background.js) */
+#bg-layer {
+    display: none; position: fixed; inset: -32px; z-index: -1; pointer-events: none;
+    background-color: var(--bg); background-image: var(--bg-image, none); background-size: cover; background-position: center;
+    filter: var(--bg-filter, none);
+}
+html[data-bg="on"] #bg-layer { display: block; }
+/* вуаль цвета темы: чем больше затемнение, тем лучше читается текст */
+#bg-layer::after { content: ''; position: absolute; inset: 0; background: var(--bg); opacity: var(--bg-dim, .35); }
+
+/* Поверх картинки панели становятся полупрозрачными (у «Стекла» они такие и так) */
+html[data-bg="on"]:not([data-preset="glass"]) :is(#home, #schedule-view) {
+    background-color: color-mix(in srgb, var(--surface-solid) 80%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+html[data-bg="on"][data-preset="glass"] body::before { display: none; }
+
+/* Раздел в настройках */
+.bg-row { display: flex; align-items: center; gap: 14px; }
+.bg-thumb {
+    flex: none; width: 64px; height: 64px; border: 1.5px solid var(--text); background-color: var(--ring-bg);
+    background-image: var(--bg-image, none); background-size: cover; background-position: center;
+}
+.bg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#bg-msg:empty { display: none; }
+.bg-controls { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.bg-controls[hidden], #bg-remove[hidden] { display: none; }
+.bg-slider { display: flex; justify-content: space-between; margin-top: 8px; font: 600 .85rem var(--font-ui); color: var(--text); }
+.bg-slider output { color: var(--text-muted); font-family: var(--font-mono); }
+html[data-bg="on"] .today-date { color: var(--text); }
+
+/* Картинка и в настройках: слой за содержимым страницы настроек, секции — полупрозрачные */
+html[data-bg="on"] .settings-panel::before {
+    content: ''; position: fixed; inset: -32px; z-index: -1; pointer-events: none;
+    background-color: var(--bg);
+    background-image: linear-gradient(color-mix(in srgb, var(--bg) calc(var(--bg-dim, .35) * 100%), transparent), color-mix(in srgb, var(--bg) calc(var(--bg-dim, .35) * 100%), transparent)), var(--bg-image, none);
+    background-size: cover; background-position: center; filter: var(--bg-filter, none);
+}
+html[data-bg="on"][data-preset="glass"] .settings-panel, html[data-bg="on"][data-preset="glass"] .settings-panel.open { background-image: none; }
+html[data-bg="on"]:not([data-preset="glass"]) .settings-section {
+    background-color: color-mix(in srgb, var(--surface-solid) 82%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.rng-box { display: flex; flex-direction: column; gap: 6px; }

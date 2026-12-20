@@ -16,7 +16,6 @@
     --accent-text: var(--accent-text-override, #ffffff);
     --lesson-color: var(--lesson-color-override, #6366f1);
     --break-color: var(--break-color-override, #f59e0b);
-    --heart-outline-color: var(--heart-outline-override, #6366f1);
     --ring-bg: rgba(15, 23, 42, 0.08);
     --shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
     --orb-1: #a5b4fc;
@@ -50,12 +49,13 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: var(--bg);
     color: var(--text);
     line-height: 1.5;
     padding: 24px 20px 40px;
     min-height: 100vh;
+    min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     overflow-x: hidden;
@@ -69,6 +69,7 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 .menu-toggle:focus-visible,
 .settings-close:focus-visible,
 .reset-btn:focus-visible,
+.github-link:focus-visible,
 .mini-btn:focus-visible,
 nav ul li a:focus-visible,
 #header-title:focus-visible,

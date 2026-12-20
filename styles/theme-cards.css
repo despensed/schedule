@@ -1,33 +1,57 @@
-/* Выбор темы: полка карточек с мини-превью (не зависит от активной темы) */
-#theme-switch { display: flex; flex-direction: column; gap: 12px; border: 0; background: none; padding: 0; box-shadow: none; }
-.settings-panel .theme-card, .settings-panel .theme-card.active, .settings-panel .theme-card:not(.active) {
-    position: relative; display: block; width: 100%; height: 76px; padding: 0; border: 0; border-radius: 12px; overflow: hidden;
-    background: none; color: var(--pink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: box-shadow .2s, transform .2s;
-    box-shadow: 0 0 0 1.5px var(--border);
+/* Карточки тем (js/settings.js). Каждая тема — одна карточка, разрезанная косой линией «/»:
+   слева светлый вариант, справа тёмный. Превью — живая страница сайта, один статичный кадр на половину. */
+#theme-switch {
+    display: flex; gap: 14px; padding: 4px 20px 8px; margin-inline: -20px; border: 0; background: none; box-shadow: none;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
-.settings-panel .theme-card.active { box-shadow: 0 0 0 3px var(--accent); }
-.theme-card:active { transform: scale(.985); }
-.tc-preview { position: absolute; inset: 0; display: block; background: var(--pbg); }
-.tc-name { position: absolute; left: 18px; top: 50%; z-index: 3; transform: translateY(-50%); font: 800 1.2rem 'Onest', sans-serif; letter-spacing: -.01em; color: var(--pink); }
-.theme-card.active .tc-name::after { content: ' ✓'; }
-.tc-preview i { position: absolute; display: block; }
-.tc-preview .a { left: 56%; top: 12px; width: 26%; height: 7px; background: var(--pink); }
-.tc-preview .b { left: 56%; right: 14px; top: 26px; bottom: 12px; background: var(--pcard); border: var(--pborder, 0); border-radius: var(--prad, 0); box-shadow: var(--pshadow, none); }
-.tc-preview .c { left: calc(56% + 10px); right: 26px; bottom: 21px; height: 7px; background: var(--pacc); border-radius: var(--pcr, 0); }
-.tc-preview .d { display: none; }
+#theme-switch::-webkit-scrollbar { display: none; }
+.theme-card {
+    flex: 0 0 min(62%, 220px); scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; min-width: 0; color: var(--text);
+    -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+}
+.tc-frame {
+    position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; overflow: hidden;
+    background: var(--ring-bg); box-shadow: 0 0 0 1px var(--border);
+}
+.theme-card.active .tc-frame { box-shadow: 0 0 0 3px var(--accent); }
+.tc-frame iframe {
+    position: absolute; left: 0; top: 0; width: 390px; height: 520px; border: 0;
+    transform-origin: 0 0; transform: scale(var(--tc-s, .4)); pointer-events: none; background: transparent; opacity: 0;
+}
+.tc-frame iframe.is-ready { opacity: 1; }
+/* Половины — настоящие кнопки, обрезанные тем же многоугольником, что и превью (клик попадает только в свою долю) */
+.tc-half {
+    position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; border: 0; border-radius: 0;
+    background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.tc-half:active { background: rgba(127, 127, 127, .2); }
+.tc-half:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.tc-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.tc-lines line { stroke: #fff; stroke-width: 1.6; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .6)); }
+.tc-name { text-align: center; font: 800 1rem/1.4 'Onest', sans-serif; height: 1.4em; color: var(--text); }
+.theme-card.active .tc-name::after { content: ' ✓'; color: var(--accent); }
+/* Кнопки выбора варианта — кружки: половина цвета фона, половина акцента */
+.tc-dots { display: flex; justify-content: center; gap: 16px; }
+.tc-dot {
+    width: 34px; height: 34px; padding: 0; border: 2px solid var(--border); border-radius: 50%; cursor: pointer;
+    background: linear-gradient(135deg, var(--c1) 0 50%, var(--c2) 50% 100%); -webkit-tap-highlight-color: transparent;
+}
+.tc-dot.on { outline: 2.5px solid var(--text); outline-offset: 3px; border-color: transparent; }
+.tc-dot:active { scale: .92; }
+.tc-dot:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 3px; }
 
-.tc-blank { --pbg: #ece6d8; --pcard: #fffcf3; --pink: #16140f; --pacc: #ff4b1f; --pborder: 1.5px solid #16140f; --pshadow: 3px 3px 0 #16140f; }
-.tc-graphite { --pbg: #d6d1c7; --pcard: #e6e2d9; --pink: #4a463e; --pacc: #4a463e; --prad: 11px 6px 10px 5px; --pshadow: inset 1.5px 1.5px 0 #fff9, 0 3px 0 #0003; --pcr: 4px; }
-.tc-graphite .c { background: repeating-linear-gradient(90deg, #4a463e 0 15px, transparent 15px 19px); }
-.tc-terminal { --pbg: #050805; --pcard: #0d160d; --pink: #39ff88; --pacc: #39ff88; --pborder: 1px solid #39ff88; }
-.tc-terminal .c { background: repeating-linear-gradient(90deg, #39ff88 0 6px, transparent 6px 9px); }
-.tc-glass { --pbg: linear-gradient(135deg, #a9bffc, #f7b6d6 60%, #a8ecdc); --pcard: rgba(255, 255, 255, .55); --pink: #17203a; --pacc: #2f6bff; --pborder: 1px solid rgba(255, 255, 255, .9); --prad: 11px; --pcr: 4px; --pshadow: 0 6px 14px rgba(60, 80, 140, .25); }
-.tc-retro { --pbg: #008080; --pcard: #c0c0c0; --pink: #fff; --pacc: #000080; --pborder: 2px solid; }
-.tc-retro .b { border-color: #fff #808080 #808080 #fff; }
-.tc-retro .d { display: block; left: calc(56% + 2px); right: 16px; top: 28px; height: 8px; background: linear-gradient(90deg, #000080, #1084d0); }
-.tc-retro .c { background: repeating-linear-gradient(90deg, #000080 0 7px, transparent 7px 9px); }
-.tc-halloween { --pbg: #15091f; --pcard: #22112f; --pink: #ff7a00; --pacc: #ff7a00; --pborder: 1px solid #ff7a00; --pcr: 4px; }
-.tc-halloween .d { display: block; left: calc(56% + 1px); right: 15px; top: 26px; height: 12px; background: radial-gradient(5px 9px at 8px 0, #ff7a00 98%, transparent) 0 0 / 22px 12px repeat-x, linear-gradient(#ff7a00, #ff7a00) 0 0 / 100% 4px no-repeat; z-index: 1; }
-.tc-persona { --pbg: linear-gradient(118deg, #0a0a0a 52%, #730009 52% 74%, #0a0a0a 74%); --pcard: #0b0b0b; --pink: #fff; --pacc: #e60012; }
-.tc-persona .a { clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
-.tc-persona .b { border-left: 5px solid #e60012; }
+/* Полноэкранный показ темы по долгому нажатию */
+#theme-full { position: fixed; inset: 0; z-index: 600; display: grid; place-items: center; background: rgba(0, 0, 0, .72); }
+#theme-full[hidden] { display: none; }
+#theme-full iframe { border: 0; transform-origin: 50% 50%; pointer-events: none; background: #fff; }
+#theme-full span { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font: 600 .85rem 'Onest', sans-serif; color: #fff; opacity: .8; }
+
+/* Смена темы: на один кадр отключаем переходы, чтобы десятки элементов не перекрашивались «плавно» и не вешали телефон */
+html.no-tr *, html.no-tr *::before, html.no-tr *::after { transition: none !important; }
+
+/* внутри превью */
+html[data-preview] .menu-toggle { display: none !important; }
+html[data-preview] body { overflow: hidden; }
+.tc-label:active { background: var(--ring-bg); }
+.tc-label:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

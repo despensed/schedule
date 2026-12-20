@@ -1,0 +1,11 @@
+/* Выбор дня закреплён снизу экрана и лежит поверх содержимого — во всех темах */
+.day-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+    padding: 10px 20px calc(12px + env(safe-area-inset-bottom)); pointer-events: none;
+    transition: transform .35s cubic-bezier(.7, 0, .2, 1), opacity .25s ease;
+}
+.day-nav ul { max-width: 720px; margin: 0 auto; pointer-events: auto; }
+main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* настройки — отдельная страница, панель дней на ней не нужна */
+[data-settings="open"] .day-nav { transform: translateY(30px); opacity: 0; }
+[data-settings="open"] .day-nav ul { pointer-events: none; }

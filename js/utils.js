@@ -51,6 +51,14 @@ export function pickValid(value, allowed, fallback) {
     return allowed.includes(value) ? value : fallback;
 }
 
+/** Склонение по числу: plural(2, ['урок', 'урока', 'уроков']) → «урока». */
+export function plural(n, forms) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return forms[0];
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return forms[1];
+    return forms[2];
+}
+
 export function getSchoolDay(n) {
     return DAYS_RU[n] ? n : 'monday';
 }
@@ -116,10 +124,20 @@ try {
  * поля (getHours, getDay…) равны настенному времени школы, поэтому весь
  * остальной код работает с ним как с обычной датой.
  */
+let memoSec = -1;
+let memoDate = null;
+
 export function schoolNow() {
+    // Превью темы: фиксированное «сейчас», часы идут с этого момента.
+    if (window.__previewWall) return new Date(window.__previewWall + (Date.now() - window.__previewStart));
     const real = new Date();
     if (!tzFormat) return real;
+    // Внутри одной секунды результат один и тот же: не гоняем Intl по нескольку раз за тик.
+    const sec = Math.floor(real.getTime() / 1000);
+    if (sec === memoSec && memoDate) return new Date(memoDate.getTime());
     const p = {};
     for (const { type, value } of tzFormat.formatToParts(real)) p[type] = +value;
-    return new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    memoDate = new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    memoSec = sec;
+    return new Date(memoDate.getTime());
 }

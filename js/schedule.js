@@ -1,9 +1,22 @@
 import { state } from './state.js';
-import { DAYS_SHORT, DAYS_ORDER } from './constants.js';
-import { $, hasSubject } from './utils.js';
+import { DAYS_SHORT, DAYS_ORDER, DEFAULT_DAYS } from './constants.js';
+import { $, hasSubject, plural } from './utils.js';
 import { getOverrideForDay, listUpcomingOverrides } from './overrides.js';
 
 const SCHEDULE_VERSION = 2;
+
+/** Включено ли «Своё» расписание. */
+export function isCustomSchedule() {
+    return state.settings.schedulePreset === 'custom';
+}
+
+/** Дни, которые показываются в навигации: у основного расписания — пн–пт, у своего — отмеченные. */
+export function activeDays() {
+    if (!isCustomSchedule()) return DEFAULT_DAYS;
+    const days = state.customData?.days || {};
+    const list = DAYS_ORDER.filter(d => days[d]?.on);
+    return list.length ? list : DEFAULT_DAYS;
+}
 
 export function getLessonsForDay(day) {
     const override = getOverrideForDay(day);
@@ -24,32 +37,34 @@ export function dayHasLessons(day) {
 
 export function getBellLabel(index, genitive) {
     const n = index + 1;
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    const one = mod10 === 1 && mod100 !== 11;
-    const few = mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20);
-    let word;
-    if (genitive) word = (one || few) ? 'урока' : 'уроков';
-    else if (one) word = 'урок';
-    else if (few) word = 'урока';
-    else word = 'уроков';
-    return `${n} ${word}`;
+    const forms = genitive ? ['урока', 'урока', 'уроков'] : ['урок', 'урока', 'уроков'];
+    return `${n} ${plural(n, forms)}`;
 }
 
 export function updateTempBadge() {
     const badge = $('temp-badge');
     if (!badge) return;
+    // Замены из таблицы относятся только к основному расписанию.
+    if (isCustomSchedule()) { badge.hidden = true; return; }
     const list = listUpcomingOverrides();
-    if (!list.length) {
-        badge.hidden = true;
-        return;
-    }
+    const status = state.overridesStatus;
     const parts = list.map(({ day, date }) => {
         const [, m, d] = date.split('-');
         return `${DAYS_SHORT[day]} ${d}.${m}`;
     });
-    badge.textContent = `Замены · ${parts.join(', ')}`;
-    badge.hidden = false;
+    let text = '';
+    if (status === 'failed') {
+        text = 'Не удалось загрузить замены — показано обычное расписание';
+    } else if (status === 'cached') {
+        text = list.length
+            ? `Замены · ${parts.join(', ')} · из кэша, могут быть устаревшими`
+            : 'Не удалось обновить замены — данные могут быть устаревшими';
+    } else if (list.length) {
+        text = `Замены · ${parts.join(', ')}`;
+    }
+    badge.classList.toggle('is-warn', status === 'failed' || status === 'cached');
+    badge.textContent = text;
+    badge.hidden = !text;
 }
 
 function normalizeTime(value) {
@@ -75,47 +90,51 @@ function validateSchedule(raw, source) {
     if (!raw.days || typeof raw.days !== 'object') throw new Error('нет days');
 
     for (const [name, bells] of Object.entries(raw.bellSchedules)) {
-        if (!Array.isArray(bells) || !bells.length) {
-            throw new Error(`bellSchedules.${name}: пустой или не список`);
-        }
-        let prev = -1;
-        for (const [i, bell] of bells.entries()) {
-            const start = normalizeTime(bell?.start);
-            const end = normalizeTime(bell?.end);
-            if (!start || !end) throw new Error(`bellSchedules.${name}[${i}]: неверное время`);
-            if (end.seconds <= start.seconds) throw new Error(`bellSchedules.${name}[${i}]: конец раньше начала`);
-            if (start.seconds < prev) throw new Error(`bellSchedules.${name}[${i}]: звонки не по порядку`);
-            prev = start.seconds;
-            bell.start = start.text;
-            bell.end = end.text;
+        try {
+            if (!Array.isArray(bells) || !bells.length) throw new Error('пустой или не список');
+            let prevEnd = -1;
+            const fixed = [];
+            for (const [i, bell] of bells.entries()) {
+                const start = normalizeTime(bell?.start);
+                const end = normalizeTime(bell?.end);
+                if (!start || !end) throw new Error(`[${i}]: неверное время`);
+                if (end.seconds <= start.seconds) throw new Error(`[${i}]: конец раньше начала`);
+                if (start.seconds < prevEnd) throw new Error(`[${i}]: урок начинается до конца предыдущего`);
+                prevEnd = end.seconds;
+                fixed.push({ start: start.text, end: end.text });
+            }
+            raw.bellSchedules[name] = fixed;
+        } catch (e) {
+            console.error(`${source}: bellSchedules.${name}: ${e.message} — набор звонков отключён`);
+            delete raw.bellSchedules[name];
         }
     }
 
-    for (const day of DAYS_ORDER) {
+    for (const day of DEFAULT_DAYS) {
         const entry = raw.days[day];
-
         if (!entry) {
             console.warn(`${source}: нет дня «${day}» — будет пустым`);
             continue;
         }
-        if (typeof entry !== 'object' || Array.isArray(entry)) {
-            throw new Error(`days.${day}: ожидался объект`);
+        try {
+            if (typeof entry !== 'object' || Array.isArray(entry)) throw new Error('ожидался объект');
+            if (typeof entry.bellSchedule !== 'string' || !Array.isArray(raw.bellSchedules[entry.bellSchedule])) {
+                throw new Error(`неизвестный или неисправный bellSchedule «${entry.bellSchedule}»`);
+            }
+            if (!Array.isArray(entry.lessons)) throw new Error('поле lessons должно быть списком');
+            const slots = raw.bellSchedules[entry.bellSchedule].length;
+            const lessons = entry.lessons.map(l => (typeof l === 'string' ? l.trim() : ''));
+            while (lessons.length > slots && !lessons[lessons.length - 1]) lessons.pop();
+            if (lessons.length > slots) throw new Error(`уроков ${lessons.length}, а звонков только ${slots}`);
+            while (lessons.length < slots) lessons.push('');
+            entry.lessons = lessons;
+        } catch (e) {
+            console.error(`${source}: days.${day}: ${e.message} — день будет пустым`);
+            delete raw.days[day];
         }
-        if (typeof entry.bellSchedule !== 'string' || !Array.isArray(raw.bellSchedules[entry.bellSchedule])) {
-            throw new Error(`days.${day}: неизвестный bellSchedule «${entry.bellSchedule}»`);
-        }
-        if (!Array.isArray(entry.lessons)) {
-            throw new Error(`days.${day}: поле lessons должно быть списком`);
-        }
-        const slots = raw.bellSchedules[entry.bellSchedule].length;
-        if (entry.lessons.length > slots) {
-            throw new Error(`days.${day}: уроков ${entry.lessons.length}, а звонков только ${slots}`);
-        }
-        entry.lessons = entry.lessons.map(l => (typeof l === 'string' ? l.trim() : ''));
-        while (entry.lessons.length < slots) entry.lessons.push('');
     }
 
-    const extra = Object.keys(raw.days).filter(d => !DAYS_ORDER.includes(d));
+    const extra = Object.keys(raw.days).filter(d => !DEFAULT_DAYS.includes(d));
     if (extra.length) console.warn(`${source}: игнорируются неизвестные дни ${extra.join(', ')}`);
     return raw;
 }

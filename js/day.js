@@ -45,7 +45,14 @@ export function slotStatus(day, slot) {
     const now = schoolNow();
     if (day !== DAYS_EN[now.getDay()]) return 'normal';
     const sec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-    if (sec > slot.end) return 'past';
+    if (sec >= slot.end) return 'past';
     if (sec >= slot.start) return 'current';
     return 'normal';
+}
+
+/** Все уроки сегодняшнего дня уже прошли (и они были). */
+export function afterLastLesson(now) {
+    const m = dayModel(DAYS_EN[now.getDay()]);
+    if (!m.count) return false;
+    return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() >= m.real[m.count - 1].end;
 }
