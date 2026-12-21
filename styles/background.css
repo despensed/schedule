@@ -9,9 +9,12 @@ html[data-bg="on"] #bg-layer { display: block; }
 #bg-layer::after { content: ''; position: absolute; inset: 0; background: var(--bg); opacity: var(--bg-dim, .35); }
 
 /* Поверх картинки панели становятся полупрозрачными (у «Стекла» они такие и так) */
+/* Собственный фон страницы убираем: картинку ничто не должно перекрывать. Цвет темы остаётся на html. */
+html[data-bg="on"] { background-color: var(--bg); }
+html[data-bg="on"] body { background: transparent !important; }
 html[data-bg="on"]:not([data-preset="glass"]) :is(#home, #schedule-view) {
-    background-color: color-mix(in srgb, var(--surface-solid) 80%, transparent);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    background-color: color-mix(in srgb, var(--surface-solid) 58%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
 html[data-bg="on"][data-preset="glass"] body::before { display: none; }
 
@@ -38,7 +41,7 @@ html[data-bg="on"] .settings-panel::before {
 }
 html[data-bg="on"][data-preset="glass"] .settings-panel, html[data-bg="on"][data-preset="glass"] .settings-panel.open { background-image: none; }
 html[data-bg="on"]:not([data-preset="glass"]) .settings-section {
-    background-color: color-mix(in srgb, var(--surface-solid) 82%, transparent);
+    background-color: color-mix(in srgb, var(--surface-solid) 70%, transparent);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
 .rng-box { display: flex; flex-direction: column; gap: 6px; }

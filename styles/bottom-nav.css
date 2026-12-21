@@ -9,3 +9,9 @@ main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 /* настройки — отдельная страница, панель дней на ней не нужна */
 [data-settings="open"] .day-nav { transform: translateY(30px); opacity: 0; }
 [data-settings="open"] .day-nav ul { pointer-events: none; }
+
+/* Панель дней сверху: тоже закреплена, содержимое сдвигается вниз */
+[data-nav="top"] .day-nav { top: 0; bottom: auto; padding: calc(10px + env(safe-area-inset-top)) 78px 10px 20px; }
+[data-nav="top"] header { margin-top: calc(66px + env(safe-area-inset-top)); }
+[data-nav="top"] main { padding-bottom: 24px; }
+[data-nav="top"][data-settings="open"] .day-nav { transform: translateY(-30px); }

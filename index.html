@@ -7,13 +7,12 @@
     <meta name="author" content="Despenced">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#ece6d8">
-    <meta name="google-site-verification" content="s6St3mbgiBDKBRETdjUaS5jStDIpFe7fgsLG438Vi5Y" />
     <title>Расписание</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Russo+One&family=Caveat:wght@700&family=Press+Start+2P&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Russo+One&family=Caveat:wght@700&family=Press+Start+2P&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet"></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet"></noscript>
 
     <link rel="stylesheet" href="styles/bundle.css">
 
@@ -34,7 +33,7 @@
             // поэтому превью не читает и не портит настоящие настройки пользователя.
             var mem = window.__previewMem = {};
             var a = '#' + (q.get('a') || 'ff4b1f'), b = '#' + (q.get('b') || '2347ff'), th = q.get('theme') === 'dark' ? 'dark' : 'light';
-            mem['app-settings'] = JSON.stringify({ designVersion: 2, preset: id, theme: th, accentColor: a, lessonColor: a, breakColor: b, heartOutlineColor: '#16140f', signatureTimer: true });
+            mem['app-settings'] = JSON.stringify({ designVersion: 2, preset: id, theme: th, accentColor: a, lessonColor: a, breakColor: b });
             mem['theme'] = th; mem['theme-explicit'] = '1';
             document.documentElement.setAttribute('data-preview', '1');
         })();
@@ -84,10 +83,21 @@
             var root = document.documentElement;
             var s = root.style;
             // Список должен совпадать с VALID.preset в js/constants.js
-            var PRESET_IDS = ['blank', 'graphite', 'terminal', 'glass', 'retro', 'persona', 'metro', 'board', 'quest', 'tape'];
+            var PRESET_IDS = ['blank', 'graphite', 'glass'];
+            // Удалённая тема в сохранённых настройках: игнорируем её цвета, js/settings.js всё сбросит.
+            if (parsed.preset && PRESET_IDS.indexOf(parsed.preset) < 0) parsed = {};
             root.setAttribute('data-preset', PRESET_IDS.indexOf(parsed.preset) >= 0 ? parsed.preset : 'blank');
 
             root.setAttribute('data-theme', theme);
+
+            root.setAttribute('data-nav', parsed.navPosition === 'top' ? 'top' : 'bottom');
+
+            // Своё фоновое изображение (js/background.js): ставим сразу, чтобы фон не мигал.
+            var bgImage = LS.getItem('custom-bg-v1');
+            if (bgImage) {
+                s.setProperty('--bg-image', 'url("' + bgImage + '")');
+                root.setAttribute('data-bg', 'on');
+            }
 
             // Нативные элементы (полосы прокрутки, дорожки ползунков,
             // диалог выбора цвета) берут схему из color-scheme,
@@ -101,7 +111,6 @@
             }
             if (isHex(parsed.lessonColor)) s.setProperty('--lesson-color-override', parsed.lessonColor);
             if (isHex(parsed.breakColor)) s.setProperty('--break-color-override', parsed.breakColor);
-            if (isHex(parsed.heartOutlineColor)) s.setProperty('--heart-outline-override', parsed.heartOutlineColor);
 
             var glowRaw = parsed.glowIntensity;
             var glowNum = 0;
@@ -116,14 +125,11 @@
             } else {
                 root.setAttribute('data-glow', 'off');
             }
-
-            var how = parsed.heartOutlineWidth;
-            if (typeof how !== 'number' || !isFinite(how)) how = 1.5;
-            s.setProperty('--heart-outline-width', clamp(how, 0, 4) + 'px');
         })();
     </script>
 </head>
 <body>
+    <div id="bg-layer" aria-hidden="true"></div>
     <button id="menu-toggle" class="menu-toggle" type="button"
             aria-label="Темы и настройки"
             aria-haspopup="dialog"
@@ -167,72 +173,98 @@
                         <div class="setting-group">
                             <div class="theme-shelf" id="theme-switch" role="group" aria-label="Тема"></div>
                         </div>
+                    </div>
+                </div>
+            </section>
 
+            <section class="settings-section" id="glass-section" data-open="true" hidden>
+                <button class="settings-section__header" type="button" aria-expanded="true">
+                    <span>Стекло</span>
+                    <span class="settings-section__chevron" aria-hidden="true">›</span>
+                </button>
+                <div class="settings-section__body">
+                    <div class="settings-section__inner">
+                        <div class="rng-box">
+                            <label class="bg-slider" for="gl-blur"><span>Размытие</span><output id="gl-blur-out"></output></label>
+                            <input type="range" id="gl-blur" min="0" max="40" step="1">
+                            <label class="bg-slider" for="gl-frost"><span>Матовость</span><output id="gl-frost-out"></output></label>
+                            <input type="range" id="gl-frost" min="0" max="100" step="5">
+                            <label class="bg-slider" for="gl-sheen"><span>Блик</span><output id="gl-sheen-out"></output></label>
+                            <input type="range" id="gl-sheen" min="0" max="100" step="5">
+                        </div>
                     </div>
                 </div>
             </section>
 
             <section class="settings-section" data-open="true">
                 <button class="settings-section__header" type="button" aria-expanded="true">
-                    <span>Таймер</span>
+                    <span>Фон</span>
                     <span class="settings-section__chevron" aria-hidden="true">›</span>
                 </button>
                 <div class="settings-section__body">
                     <div class="settings-section__inner">
-                        <label class="switch-row" for="signature-timer">
-                            <span><strong>Сигнатурный таймер</strong><small>Свой таймер у каждой темы</small></span>
-                            <input type="checkbox" id="signature-timer" class="switch">
-                        </label>
+                        <div class="bg-row">
+                            <span class="bg-thumb" id="bg-thumb" aria-hidden="true"></span>
+                            <div class="bg-actions">
+                                <button type="button" class="mini-btn" id="bg-pick">Выбрать изображение</button>
+                                <button type="button" class="mini-btn" id="bg-remove" hidden>Убрать</button>
+                                <input type="file" id="bg-file" accept="image/*" hidden>
+                            </div>
+                        </div>
+                        <p class="setting-hint" id="bg-msg" role="status"></p>
+                        <div class="bg-controls" id="bg-controls" hidden>
+                            <label class="bg-slider" for="bg-dim"><span>Затемнение</span><output id="bg-dim-out"></output></label>
+                            <input type="range" id="bg-dim" min="0" max="90" step="5">
+                            <label class="bg-slider" for="bg-blur"><span>Размытие</span><output id="bg-blur-out"></output></label>
+                            <input type="range" id="bg-blur" min="0" max="20" step="1">
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                        <div class="timer-custom" id="timer-custom">
-                            <p class="setting-hint">Свой таймер или таймер из другой темы</p>
+            <section class="settings-section" data-open="true">
+                <button class="settings-section__header" type="button" aria-expanded="true">
+                    <span>Панель дней</span>
+                    <span class="settings-section__chevron" aria-hidden="true">›</span>
+                </button>
+                <div class="settings-section__body">
+                    <div class="settings-section__inner">
                         <div class="setting-group">
-                            <div class="segmented segmented-wrap" id="style-switch" role="group" aria-label="Стиль таймера">
-                                <button data-style="bar" class="seg-btn" type="button">Полоса</button>
-                                <button data-style="ring" class="seg-btn" type="button">Кольцо</button>
-                                <button data-style="clock" class="seg-btn" type="button">Часы</button>
-                                <button data-style="hearts" class="seg-btn" type="button">Сердечки</button>
-                                <button data-style="cells" class="seg-btn" type="button">Клетки</button>
-                            </div>
-                        </div>
-                            <div class="setting-group">
-                                <div class="segmented segmented-wrap" id="skin-switch" role="group" aria-label="Оформление полосы">
-                                    <button data-skin="plain" class="seg-btn" type="button">Обычная</button>
-                                    <button data-skin="stones" class="seg-btn" type="button">Камни</button>
-                                    <button data-skin="ascii" class="seg-btn" type="button">Консоль</button>
-                                    <button data-skin="glass" class="seg-btn" type="button">Линейка</button>
-                                    <button data-skin="loading" class="seg-btn" type="button">Загрузка</button>
-                                    <button data-skin="slant" class="seg-btn" type="button">Косая</button>
-                                    <button data-skin="metro" class="seg-btn" type="button">Метро</button>
-                                    <button data-skin="board" class="seg-btn" type="button">Табло</button>
-                                    <button data-skin="pixel" class="seg-btn" type="button">Пиксели</button>
-                                    <button data-skin="tape" class="seg-btn" type="button">Плёнка</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="setting-subgroup" id="heart-settings">
-                            <div class="setting-group">
-                                <label class="setting-label" for="heart-outline-color">Обводка сердец</label>
-                                <div class="color-row">
-                                    <input type="color" id="heart-outline-color" value="#6366f1">
-                                    <span class="color-value" id="heart-outline-color-value">#6366f1</span>
-                                    <button type="button" id="heart-outline-reset" class="mini-btn" title="Взять цвет урока">Авто</button>
-                                </div>
-                            </div>
-                            <div class="setting-group">
-                                <span class="setting-label">Анимация сердец</span>
-                                <div class="segmented" id="heart-anim-switch" role="group" aria-label="Анимация сердец">
-                                    <button data-heart-anim="none" class="seg-btn" type="button">Выкл.</button>
-                                    <button data-heart-anim="bounce" class="seg-btn" type="button">Подпрыгивание</button>
-                                </div>
+                            <div class="segmented" id="nav-position" role="group" aria-label="Положение панели дней">
+                                <button data-np="bottom" class="seg-btn" type="button">Снизу</button>
+                                <button data-np="top" class="seg-btn" type="button">Сверху</button>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-    <div class="settings-footer">
+            <section class="settings-section" data-open="true">
+                <button class="settings-section__header" type="button" aria-expanded="true">
+                    <span>Расписание</span>
+                    <span class="settings-section__chevron" aria-hidden="true">›</span>
+                </button>
+                <div class="settings-section__body">
+                    <div class="settings-section__inner">
+                        <div class="setting-group">
+                            <div class="segmented" id="schedule-preset" role="group" aria-label="Пресет расписания">
+                                <button data-sp="default" class="seg-btn" type="button">По умолчанию</button>
+                                <button data-sp="custom" class="seg-btn" type="button">Своё</button>
+                            </div>
+                        </div>
+
+                        <div class="custom-editor" id="custom-editor" hidden>
+                            <div class="setting-group">
+                                <span class="setting-label">Дни недели</span>
+                                <div class="cs-chips" id="cs-days" role="group" aria-label="Дни недели"></div>
+                            </div>
+                            <div class="cs-list" id="cs-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="settings-footer">
                 <button id="reset-settings" class="reset-btn" type="button">Сбросить настройки</button>
                 <a href="https://github.com/despensed/schedule" target="_blank" rel="noopener noreferrer" class="github-link">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -259,15 +291,6 @@
             <button type="button" id="header-title" title="К сегодняшнему дню">Расписание</button>
         </h1>
         <p id="today-date" class="today-date"></p>
-        <nav aria-label="Дни недели">
-            <ul>
-                <li><a href="#monday" data-day="monday">Пн</a></li>
-                <li><a href="#tuesday" data-day="tuesday">Вт</a></li>
-                <li><a href="#wednesday" data-day="wednesday">Ср</a></li>
-                <li><a href="#thursday" data-day="thursday">Чт</a></li>
-                <li><a href="#friday" data-day="friday">Пт</a></li>
-            </ul>
-        </nav>
     </header>
 
     <div id="temp-badge" class="temp-badge" role="status" hidden></div>
@@ -290,6 +313,16 @@
             <div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div>
         </section>
     </main>
+
+    <nav class="day-nav" aria-label="Дни недели">
+        <ul>
+            <li><a href="#monday" data-day="monday">Пн</a></li>
+            <li><a href="#tuesday" data-day="tuesday">Вт</a></li>
+            <li><a href="#wednesday" data-day="wednesday">Ср</a></li>
+            <li><a href="#thursday" data-day="thursday">Чт</a></li>
+            <li><a href="#friday" data-day="friday">Пт</a></li>
+        </ul>
+    </nav>
 
     <script type="module" src="js/main.js"></script>
 </body>
