@@ -15,11 +15,6 @@
     background: var(--ring-bg); box-shadow: 0 0 0 1px var(--border);
 }
 .theme-card.active .tc-frame { box-shadow: 0 0 0 3px var(--accent); }
-.tc-frame iframe {
-    position: absolute; left: 0; top: 0; width: 390px; height: 520px; border: 0;
-    transform-origin: 0 0; transform: scale(var(--tc-s, .4)); pointer-events: none; background: transparent; opacity: 0;
-}
-.tc-frame iframe.is-ready { opacity: 1; }
 /* Половины — настоящие кнопки, обрезанные тем же многоугольником, что и превью (клик попадает только в свою долю) */
 .tc-half {
     position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; border: 0; border-radius: 0;
@@ -44,14 +39,11 @@
 /* Полноэкранный показ темы по долгому нажатию */
 #theme-full { position: fixed; inset: 0; z-index: 600; display: grid; place-items: center; background: rgba(0, 0, 0, .72); }
 #theme-full[hidden] { display: none; }
-#theme-full iframe { border: 0; transform-origin: 50% 50%; pointer-events: none; background: #fff; }
 #theme-full span { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font: 600 .85rem 'Onest', sans-serif; color: #fff; opacity: .8; }
 
 /* Смена темы: на один кадр отключаем переходы, чтобы десятки элементов не перекрашивались «плавно» и не вешали телефон */
 html.no-tr *, html.no-tr *::before, html.no-tr *::after { transition: none !important; }
 
 /* внутри превью */
-html[data-preview] .menu-toggle { display: none !important; }
-html[data-preview] body { overflow: hidden; }
 .tc-label:active { background: var(--ring-bg); }
 .tc-label:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

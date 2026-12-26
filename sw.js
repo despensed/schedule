@@ -1,6 +1,6 @@
 /* Офлайн-режим: сначала сеть (всегда свежая версия), при её отсутствии — последняя сохранённая копия. */
-const CACHE = 'schedule-shell-v1';
-const SHELL = ['./', 'index.html', 'schedule.json', 'styles/bundle.css', 'icon.png', 'manifest.json'];
+const CACHE = 'schedule-shell-v3';
+const SHELL = ['./', 'index.html', 'schedule.json', 'styles/bundle.min.css', 'js/app.min.js', 'icon.png', 'manifest.json'];
 
 self.addEventListener('install', e => {
     e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));

@@ -21,9 +21,6 @@ export const DAYS_SHORT = {
     sunday: 'Вс'
 };
 
-/** Часовой пояс школы: время считается по нему, а не по часам устройства. */
-export const SCHOOL_TIME_ZONE = 'Asia/Yekaterinburg';
-
 /** Все дни недели по порядку, с понедельника. */
 export const DAYS_ORDER = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -43,6 +40,9 @@ export const DEFAULT_SETTINGS = {
     preset: 'blank',
     schedulePreset: 'default',
     navPosition: 'bottom',
+    colorsFrom: 'theme',
+    autoContrast: true,
+    textColor: '',
     accentColor: '#ff4b1f',
     lessonColor: '#ff4b1f',
     breakColor: '#2347ff',
@@ -63,7 +63,8 @@ export const VALID = {
     preset: ['blank', 'graphite', 'glass'],
     theme: ['light', 'dark'],
     schedulePreset: ['default', 'custom'],
-    navPosition: ['bottom', 'top']
+    navPosition: ['bottom', 'top'],
+    colorsFrom: ['theme', 'custom', 'bg']
 };
 
 

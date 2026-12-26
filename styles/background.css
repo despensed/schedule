@@ -13,8 +13,8 @@ html[data-bg="on"] #bg-layer { display: block; }
 html[data-bg="on"] { background-color: var(--bg); }
 html[data-bg="on"] body { background: transparent !important; }
 html[data-bg="on"]:not([data-preset="glass"]) :is(#home, #schedule-view) {
-    background-color: color-mix(in srgb, var(--surface-solid) 58%, transparent);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    background-color: color-mix(in srgb, var(--surface-solid) 74%, transparent);
+
 }
 html[data-bg="on"][data-preset="glass"] body::before { display: none; }
 
@@ -41,7 +41,19 @@ html[data-bg="on"] .settings-panel::before {
 }
 html[data-bg="on"][data-preset="glass"] .settings-panel, html[data-bg="on"][data-preset="glass"] .settings-panel.open { background-image: none; }
 html[data-bg="on"]:not([data-preset="glass"]) .settings-section {
-    background-color: color-mix(in srgb, var(--surface-solid) 70%, transparent);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    background-color: color-mix(in srgb, var(--surface-solid) 82%, transparent);
+
 }
 .rng-box { display: flex; flex-direction: column; gap: 6px; }
+
+/* Раздел «Цвета» */
+.color-lines { display: flex; flex-direction: column; }
+.color-line { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font: 600 .9rem var(--font-ui); color: var(--text); cursor: pointer; }
+.color-line input { width: 56px; height: 34px; padding: 2px; border: 1.5px solid var(--text); border-radius: 0; background: transparent; cursor: pointer; }
+.color-line input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-line input::-webkit-color-swatch { border: 0; border-radius: 0; }
+.color-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.color-actions [hidden] { display: none; }
+.color-line input[type="checkbox"] { width: 22px; height: 22px; padding: 0; accent-color: var(--accent); }
+/* Заголовок и дата читаются на любой картинке */
+html[data-bg="on"] :is(#header-title, .today-date) { text-shadow: 0 0 2px var(--bg), 0 0 14px var(--bg); }

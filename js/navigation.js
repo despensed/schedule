@@ -96,8 +96,6 @@ function tick() {
 export function startStatusInterval() {
     if (state.statusInterval) return;
     tick();
-    // Превью темы в карусели рисуется одним кадром: без таймеров оно ничего не тратит.
-    if (window.__preview) return;
     state.statusInterval = setInterval(tick, 1000);
 }
 
@@ -213,7 +211,7 @@ export function refreshScheduleSource() {
     const home = document.getElementById('home');
     if (home) home.dataset.key = '';
     updateTempBadge();
-    if (document.querySelector('.note-input')) return;
+    document.querySelector('.note-input')?.blur();
     renderSchedule(state.selectedDay);
     renderStatus();
     renderDayStrip();

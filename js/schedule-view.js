@@ -39,6 +39,8 @@ export function renderSchedule(day) {
     let listHtml = '';
     const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
     let prevEnd = null;
+    const subjects = [];
+    dayModel(day).real.forEach(x => { subjects[x.i] = x.subject; });
     dayModel(day).real.forEach(slot => {
         const { i: index, subject } = slot;
         const bell = bells[index];
@@ -59,7 +61,7 @@ export function renderSchedule(day) {
                     ${getSubjectIcon(subject)}
                     <span>${escapeHtml(subject)}</span>
                 </span>
-                ${noteHtml(date, index, subject)}
+                ${noteHtml(date, index, subject, subjects)}
             </li>`;
     });
 

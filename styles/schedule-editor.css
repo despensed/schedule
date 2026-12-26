@@ -96,3 +96,7 @@ nav ul li.nav-in { animation: cs-pop-in .28s ease-out; }
     .custom-editor.reveal, .cs-day.is-new, .cs-row.is-new, .cs-copy-to.done, nav ul li.nav-in { animation: none; }
     .cs-row.is-leaving { transition: none; }
 }
+.cs-bad-count { color: #d93025; font-size: .85rem; font-weight: 600; }
+[data-theme="dark"] .cs-bad-count { color: #ff7b72; }
+.cs-bad-count[hidden], .cs-fix[hidden] { display: none; }
+.cs-fix { align-self: flex-start; }

@@ -4,7 +4,9 @@ import { $, sanitizeHex, pickValid, pickTextColor, clamp, trapFocus } from './ut
 import { renderStatus } from './status.js';
 import { renderSchedule } from './schedule-view.js';
 import { store } from './storage.js';
-import { loadBackground, syncBackground, removeBackground, initBackground } from './background.js';
+import { loadBackground, syncBackground, removeBackground, initBackground, hasBackground, getBackground } from './background.js';
+import { paletteFromImage, readable } from './palette.js';
+import { MOCK_COLORS, mockHtml } from './mock.js';
 import { loadCustomData, ensureEditor, initCustomEditor, applyScheduleSourceChange } from './custom-schedule.js';
 
 const GLOW_MIN = 0;
@@ -53,10 +55,13 @@ export function loadSettings() {
     s.preset = pickValid(s.preset, VALID.preset, 'blank');
     s.schedulePreset = pickValid(s.schedulePreset, VALID.schedulePreset, 'default');
     s.navPosition = pickValid(s.navPosition, VALID.navPosition, 'bottom');
+    s.colorsFrom = pickValid(s.colorsFrom, VALID.colorsFrom, 'theme');
 
     s.accentColor = sanitizeHex(s.accentColor, DEFAULT_SETTINGS.accentColor);
     s.lessonColor = sanitizeHex(s.lessonColor, DEFAULT_SETTINGS.lessonColor);
     s.breakColor = sanitizeHex(s.breakColor, DEFAULT_SETTINGS.breakColor);
+    s.autoContrast = s.autoContrast !== false;
+    s.textColor = sanitizeHex(s.textColor, '');
     s.glowIntensity = migrateGlow(s.glowIntensity);
     s.bgDim = clamp(Math.round(+s.bgDim) || 0, 0, 90);
     s.bgBlur = clamp(Math.round(+s.bgBlur) || 0, 0, 20);
@@ -66,7 +71,6 @@ export function loadSettings() {
 
     state.settings = s;
     loadCustomData();
-    loadBackground();
 }
 
 export function saveSettings() {
@@ -107,13 +111,32 @@ function markCards(s = state.settings) {
     });
 }
 
+/** Переносит свои цвета и фон в макеты тем. */
+function syncPreviews() {
+    const s = state.settings;
+    document.querySelectorAll('.tc-frame .mock').forEach(el => {
+        const id = el.closest('.theme-card').dataset.tp;
+        const v = PRESETS[id].variants[+el.dataset.variant];
+        const colors = s.colorsFrom === 'theme' ? v.set : s;
+        const c = effectiveColors({ ...s, accentColor: colors.accentColor, lessonColor: colors.lessonColor, breakColor: colors.breakColor }, v.bg);
+        const [text, surface, border] = MOCK_COLORS[id][v.set.theme];
+        const vars = {
+            '--m-bg': v.bg, '--m-text': c.text || text, '--m-surface': surface, '--m-border': border,
+            '--m-accent': c.accent, '--m-atext': pickTextColor(c.accent), '--m-lesson': c.lesson
+        };
+        Object.entries(vars).forEach(([k, val]) => el.style.setProperty(k, val));
+        el.classList.toggle('has-image', hasBackground());
+    });
+}
+
 /** Настройки стекла: показываются только у темы «Стекло». */
 const GLASS_RANGES = [['gl-blur', 'glassBlur', v => `${v} px`], ['gl-frost', 'glassFrost', v => `${v}%`], ['gl-sheen', 'glassSheen', v => `${v}%`]];
 function syncGlass(s = state.settings) {
     const st = document.documentElement.style;
-    st.setProperty('--glass-blur', `${s.glassBlur}px`);
     st.setProperty('--glass-frost', String(s.glassFrost / 100));
     st.setProperty('--glass-sheen', String(s.glassSheen / 100));
+    const blurRow = $('gl-blur-row');
+    if (blurRow) blurRow.hidden = !hasBackground();   // размывать есть что только у своей картинки
     const sec = $('glass-section');
     if (sec) sec.hidden = s.preset !== 'glass';
     GLASS_RANGES.forEach(([id, key, fmt]) => {
@@ -128,6 +151,77 @@ function syncSchedulePresetUI(s = state.settings) {
     const editor = $('custom-editor');
     if (editor) editor.hidden = !custom;
     if (custom) ensureEditor();
+}
+
+const COLOR_INPUTS = [['color-accent', 'accentColor'], ['color-lesson', 'lessonColor'], ['color-break', 'breakColor']];
+
+/** Цвета темы: переменные на странице и поля в разделе «Цвета». */
+function variantBg(s) {
+    const vs = PRESETS[s.preset].variants;
+    return (vs.find(x => x.set.theme === s.theme) || vs[0]).bg;
+}
+
+/** Цвета, которые реально применяются: при автоконтрасте свои цвета подгоняются под фон темы. */
+function effectiveColors(s, bg) {
+    const fix = (c, min) => (s.autoContrast && s.colorsFrom !== 'theme' ? readable(c, bg, min) : c);
+    return {
+        accent: fix(s.accentColor, 3), lesson: fix(s.lessonColor, 3), brk: fix(s.breakColor, 3),
+        text: s.textColor ? (s.autoContrast ? readable(s.textColor, bg, 4.5) : s.textColor) : ''
+    };
+}
+
+/** Ставит цвета на переданный корень — страницы или превью темы. */
+function paintColors(root, s, bg) {
+    const c = effectiveColors(s, bg);
+    const st = root.style;
+    st.setProperty('--accent-override', c.accent);
+    st.setProperty('--accent-text-override', pickTextColor(c.accent));
+    st.setProperty('--lesson-color-override', c.lesson);
+    st.setProperty('--break-color-override', c.brk);
+    if (c.text) {
+        st.setProperty('--text', c.text);
+        st.setProperty('--text-muted', `color-mix(in srgb, ${c.text} 68%, ${bg})`);
+    } else {
+        st.removeProperty('--text');
+        st.removeProperty('--text-muted');
+    }
+}
+
+function syncColors(s = state.settings) {
+    paintColors(document.documentElement, s, variantBg(s));
+    syncPreviews();
+    const auto = $('color-auto');
+    if (auto) auto.checked = s.autoContrast;
+    const text = $('color-text');
+    if (text) {
+        const own = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+        text.value = (s.textColor || (/^#[0-9a-f]{6}$/i.test(own) ? own : '#000000')).toLowerCase();
+    }
+    COLOR_INPUTS.forEach(([id, key]) => { const el = $(id); if (el) el.value = s[key].toLowerCase(); });
+    const fromBg = $('colors-from-bg');
+    if (fromBg) fromBg.hidden = !hasBackground();
+    const reset = $('colors-reset');
+    if (reset) reset.hidden = s.colorsFrom === 'theme' && !s.textColor;
+}
+
+/** Берёт цвета из своего фона с учётом светлой/тёмной темы. */
+async function useBackgroundColors() {
+    const src = getBackground();
+    if (!src) return;
+    const theme = state.settings.theme;
+    let p;
+    try { p = await paletteFromImage(src, theme); } catch (e) { return; }
+    if (theme !== state.settings.theme) return;   // пока считали, тему переключили — есть более свежий расчёт
+    Object.assign(state.settings, { accentColor: p.accent, lessonColor: p.lesson, breakColor: p.brk, colorsFrom: 'bg' });
+    syncColors();
+    saveSettings();
+}
+
+/** Цвета текущего варианта темы. */
+function themeColors(s = state.settings) {
+    const v = PRESETS[s.preset].variants.find(x => x.set.theme === s.theme) || PRESETS[s.preset].variants[0];
+    const { accentColor, lessonColor, breakColor } = v.set;
+    return { accentColor, lessonColor, breakColor };
 }
 
 export function applySettings() {
@@ -146,10 +240,7 @@ export function applySettings() {
     root.setAttribute('data-glow', s.glowIntensity > 0 ? 'on' : 'off');
     st.setProperty('--glow-blur', s.glowIntensity + 'px');
 
-    st.setProperty('--accent-override', s.accentColor);
-    st.setProperty('--accent-text-override', pickTextColor(s.accentColor));
-    st.setProperty('--lesson-color-override', s.lessonColor);
-    st.setProperty('--break-color-override', s.breakColor);
+    syncColors(s);
 
     syncBackground(s);
     syncGlass(s);
@@ -205,14 +296,27 @@ function pickVariant(id, vi) {
 
     const root = document.documentElement;
     root.classList.add('no-tr');
-    Object.assign(st, { preset: id }, v.set);
+    // Свои цвета переживают смену темы; цвета из фона пересчитываются под светлую/тёмную.
+    const keep = st.colorsFrom === 'theme' ? {} : { accentColor: st.accentColor, lessonColor: st.lessonColor, breakColor: st.breakColor };
+    Object.assign(st, { preset: id }, v.set, keep);
     try { store.set(STORAGE_KEYS.THEME_EXPLICIT, '1'); } catch (e) {}
     applySettings();
+    if (st.colorsFrom === 'bg') useBackgroundColors();
     requestAnimationFrame(() => {
         saveSettings();
         renderStatus();
         requestAnimationFrame(() => root.classList.remove('no-tr'));
     });
+}
+
+/** Системная тема сменилась (пользователь свою не выбирал): берём и цвета соответствующего варианта. */
+export function followSystemTheme(theme) {
+    const s = state.settings;
+    s.theme = theme;
+    if (s.colorsFrom === 'theme') Object.assign(s, themeColors(s));
+    applySettings();
+    saveSettings();
+    if (s.colorsFrom === 'bg') useBackgroundColors();
 }
 
 export function initSettingsUI() {
@@ -255,7 +359,6 @@ export function initSettingsUI() {
         menuBtn.setAttribute('aria-expanded', 'true');
         releaseTrap = trapFocus(panel);
         if (closeBtn) closeBtn.focus();
-        warmPreviews();
         const track = $('theme-switch');
         const cur = track && track.querySelector('.theme-card.active');
         if (cur) track.scrollLeft = cur.offsetLeft - (track.clientWidth - cur.offsetWidth) / 2;
@@ -286,8 +389,6 @@ export function initSettingsUI() {
     };
 
     menuBtn.addEventListener('click', openPanel);
-    // Превью начинают грузиться уже в момент нажатия, пока раскрывается страница.
-    menuBtn.addEventListener('pointerdown', warmPreviews, { passive: true });
     if (closeBtn) closeBtn.addEventListener('click', closePanel);
     overlay.addEventListener('click', closePanel);
 
@@ -325,6 +426,33 @@ export function initSettingsUI() {
             applySettings();
         });
     }
+    let colorTimer = 0;
+    COLOR_INPUTS.forEach(([id, key]) => {
+        $(id)?.addEventListener('input', e => {
+            state.settings[key] = sanitizeHex(e.target.value, state.settings[key]);
+            state.settings.colorsFrom = 'custom';
+            syncColors();
+            clearTimeout(colorTimer);
+            colorTimer = setTimeout(saveSettings, 300);
+        });
+    });
+    $('color-text')?.addEventListener('input', e => {
+        state.settings.textColor = sanitizeHex(e.target.value, '');
+        syncColors();
+        clearTimeout(colorTimer);
+        colorTimer = setTimeout(saveSettings, 300);
+    });
+    $('color-auto')?.addEventListener('change', e => {
+        state.settings.autoContrast = e.target.checked;
+        syncColors();
+        saveSettings();
+    });
+    $('colors-from-bg')?.addEventListener('click', useBackgroundColors);
+    $('colors-reset')?.addEventListener('click', () => {
+        Object.assign(state.settings, themeColors(), { colorsFrom: 'theme', textColor: '' });
+        syncColors();
+        saveSettings();
+    });
     initCustomEditor();
     syncSchedulePresetUI();
     let glassTimer = 0;
@@ -332,6 +460,7 @@ export function initSettingsUI() {
         $(id)?.addEventListener('input', e => {
             state.settings[key] = clamp(+e.target.value, 0, key === 'glassBlur' ? 40 : 100);
             syncGlass();
+            syncBackground(state.settings);
             clearTimeout(glassTimer);
             glassTimer = setTimeout(saveSettings, 300);
         });
@@ -339,8 +468,18 @@ export function initSettingsUI() {
     initBackground({
         get: () => state.settings,
         save: saveSettings,
-        changed: () => { syncBackground(state.settings); }
+        changed: () => {
+            syncBackground(state.settings);
+            if (state.settings.colorsFrom === 'bg') {
+                if (hasBackground()) useBackgroundColors();
+                else { state.settings.colorsFrom = 'custom'; saveSettings(); }
+            }
+            syncGlass();
+            syncColors();
+        }
     });
+    // Картинка читается из IndexedDB асинхронно.
+    loadBackground().then(() => { syncBackground(state.settings); syncGlass(); syncColors(); });
 
     const reset = $('reset-settings');
     if (reset) reset.addEventListener('click', openConfirm);
@@ -386,21 +525,11 @@ export function initSettingsUI() {
 }
 
 /**
- * Карточки тем. Каждая тема — одна карточка, разрезанная косой линией пополам:
- * слева светлый вариант, справа тёмный. На каждой половине настоящая страница сайта
- * (iframe в режиме превью, ?preview=...). Все четыре кадра создаются один раз при первом
- * открытии настроек и живут дальше: они статичные (без таймеров), поэтому ничего не стоят,
- * а при выборе темы ничего не перезагружается и никакая анимация разреза не проигрывается.
+ * Карточки тем: разрезаны косой линией пополам, на каждой половине — лёгкий макет (js/mock.js).
  */
 const THEME_ORDER = ['blank', 'graphite', 'glass'];
 const FRAME_W = 390;
-const FRAME_H = 520;   // 3:4 от ширины — как у карточки
 const TILT = 9;        // наклон разреза, % ширины
-
-function previewUrl(id, vi) {
-    const set = PRESETS[id].variants[vi].set;
-    return `${location.pathname}?preview=${id}&theme=${set.theme}&a=${set.accentColor.replace('#', '')}&b=${set.breakColor.replace('#', '')}#wednesday`;
-}
 
 /** Многоугольник i-й доли карточки из n долей (косые границы «/»). */
 function slicePoly(i, n) {
@@ -409,32 +538,9 @@ function slicePoly(i, n) {
     return `polygon(${L[0]}% 0, ${R[0]}% 0, ${R[1]}% 100%, ${L[1]}% 100%)`;
 }
 
-let previewsWarm = false;
-function warmPreviews() {
-    if (previewsWarm || window.__preview) return;
-    previewsWarm = true;
-    document.querySelectorAll('#theme-switch .theme-card').forEach(card => {
-        const id = card.dataset.tp;
-        const vs = PRESETS[id].variants;
-        const box = card.querySelector('.tc-frame');
-        const first = box.querySelector('.tc-half');
-        vs.forEach((v, i) => {
-            const fr = document.createElement('iframe');
-            fr.src = previewUrl(id, i);
-            fr.tabIndex = -1;
-            fr.setAttribute('aria-hidden', 'true');
-            fr.title = '';
-            fr.loading = 'eager';
-            fr.style.clipPath = slicePoly(i, vs.length);
-            fr.addEventListener('load', () => { fr.classList.add('is-ready'); box.classList.remove('sk'); }, { once: true });
-            box.insertBefore(fr, first);
-        });
-    });
-}
-
 function buildThemeCards() {
     const track = $('theme-switch');
-    if (!track || track.dataset.built || window.__preview) return;
+    if (!track || track.dataset.built) return;
     track.dataset.built = '1';
 
     track.innerHTML = THEME_ORDER.filter(id => PRESETS[id]).map(id => {
@@ -448,7 +554,7 @@ function buildThemeCards() {
         }).join('');
         const labels = P.variants.map((v, i) => `<button type="button" class="tc-dot" data-variant="${i}" aria-pressed="false" aria-label="${P.label}: ${v.label}" title="${v.label}" style="--c1:${v.bg};--c2:${v.set.accentColor}"></button>`).join('');
         return `<div class="theme-card" data-tp="${id}" role="group" aria-label="${P.label}">
-            <span class="tc-frame sk">${halves}<svg class="tc-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg></span>
+            <span class="tc-frame">${P.variants.map((v, i) => mockHtml(id, i).replace('<div class="mock', `<div style="clip-path:${slicePoly(i, n)}" class="mock`)).join('')}${halves}<svg class="tc-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg></span>
             <span class="tc-name">${P.label}</span>
             <span class="tc-dots">${labels}</span>
         </div>`;
@@ -462,22 +568,21 @@ function buildThemeCards() {
     new ResizeObserver(fit).observe(track);
     fit();
 
-    // Долгое нажатие на половину — эта тема на весь экран.
+    // Долгое нажатие на половину — макет этой темы крупно.
     let full = null;
     const openFull = (id, vi) => {
         if (!full) {
             full = document.createElement('div');
             full.id = 'theme-full';
-            full.hidden = true;
-            full.innerHTML = '<iframe tabindex="-1" aria-hidden="true" title=""></iframe><span>Нажми, чтобы закрыть</span>';
+            full.addEventListener('click', () => { full.hidden = true; });
             document.body.appendChild(full);
-            full.addEventListener('click', () => { full.hidden = true; full.querySelector('iframe').removeAttribute('src'); });
         }
-        const fr = full.querySelector('iframe');
-        const scale = Math.min((window.innerWidth - 24) / FRAME_W, (window.innerHeight - 90) / 780);
-        fr.style.width = `${FRAME_W}px`; fr.style.height = '780px'; fr.style.transform = `scale(${scale})`;
-        fr.style.marginLeft = `${-(FRAME_W * (1 - scale)) / 2}px`; fr.style.marginTop = `${-(780 * (1 - scale)) / 2}px`;
-        fr.src = previewUrl(id, vi);
+        const mock = track.querySelector(`.theme-card[data-tp="${id}"] .mock[data-variant="${vi}"]`).cloneNode(true);
+        mock.style.clipPath = 'none';
+        mock.style.transform = `scale(${Math.min((window.innerWidth - 24) / FRAME_W, (window.innerHeight - 90) / 520)})`;
+        const hint = document.createElement('span');
+        hint.textContent = 'Нажми, чтобы закрыть';
+        full.replaceChildren(mock, hint);
         full.hidden = false;
     };
 

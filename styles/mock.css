@@ -1,0 +1,41 @@
+/* Макеты тем (js/mock.js): холст 390×520, масштабируется под карточку */
+.mock {
+    position: absolute; left: 0; top: 0; width: 390px; height: 520px; overflow: hidden; pointer-events: none;
+    transform-origin: 0 0; transform: scale(var(--tc-s, .4)); text-align: left;
+    background: var(--m-bg); color: var(--m-text); font-family: 'Onest', sans-serif; isolation: isolate;
+}
+.mock.has-image::before { content: ''; position: absolute; inset: -20px; z-index: -2; background: var(--bg-image) center / cover; filter: var(--bg-filter, none); }
+.mock.has-image::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--m-bg); opacity: var(--bg-dim, .35); }
+.mock.has-image .m-card { opacity: .9; }
+.mock-glass:not(.has-image) { background: radial-gradient(60% 42% at 12% 8%, #ffc9dc, transparent 70%), radial-gradient(60% 45% at 92% 25%, #9fd6ff, transparent 70%), radial-gradient(70% 50% at 75% 96%, #ffe3b8, transparent 70%), var(--m-bg); }
+.mock-glass[data-variant="1"]:not(.has-image) { background: radial-gradient(60% 42% at 12% 8%, #4a2a8a, transparent 70%), radial-gradient(60% 45% at 92% 25%, #0f4f86, transparent 70%), radial-gradient(70% 50% at 75% 96%, #8a2a62, transparent 70%), var(--m-bg); }
+.m-title { position: absolute; left: 14px; top: 12px; font-size: 38px; font-weight: 800; letter-spacing: -.03em; }
+.mock-blank .m-title { text-transform: uppercase; }
+.m-date { position: absolute; left: 14px; top: 66px; font: 700 13px 'IBM Plex Mono', monospace; text-transform: uppercase; opacity: .7; }
+.m-card {
+    position: absolute; left: 14px; right: 14px; top: 96px; height: 170px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    background: var(--m-surface); border: 1.5px solid var(--m-border);
+}
+.m-card + .m-card { top: 278px; height: 180px; gap: 4px; }
+.mock-blank .m-card { box-shadow: 6px 6px 0 var(--m-border); }
+.mock-graphite .m-card { border-radius: 26px 12px 22px 14px; box-shadow: 0 7px 0 rgba(0, 0, 0, .25); }
+.mock-glass .m-card { border-radius: 28px; box-shadow: inset 0 2px 0 var(--m-border), 0 10px 26px rgba(0, 0, 0, .16); }
+.m-chip { align-self: center; padding: 3px 12px; border: 1.5px solid var(--m-accent); color: var(--m-accent); font: 700 12px 'IBM Plex Mono', monospace; text-transform: uppercase; }
+.mock-glass .m-chip, .mock-graphite .m-chip { border-radius: 99px; }
+.m-time { font: 800 50px 'IBM Plex Mono', monospace; letter-spacing: -.04em; }
+.m-bar { height: 16px; border: 1.5px solid var(--m-border); }
+.m-bar i { display: block; height: 100%; width: 40%; background: var(--m-lesson); }
+.mock-glass .m-bar, .mock-glass .m-bar i { border-radius: 99px; }
+.m-sub { font-weight: 700; text-align: center; font-size: 15px; }
+.m-h { font-size: 22px; font-weight: 800; }
+.m-row { display: flex; gap: 14px; padding: 7px 12px; font-weight: 600; font-size: 16px; }
+.m-row.on { background: var(--m-accent); color: var(--m-atext); }
+.mock-glass .m-row, .mock-graphite .m-row { border-radius: 16px; }
+.m-nav { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; border: 1.5px solid var(--m-border); background: var(--m-bg); }
+.m-nav span { flex: 1; padding: 11px 0; text-align: center; font-weight: 800; font-size: 13px; }
+.m-nav span.on { background: var(--m-accent); color: var(--m-atext); }
+.mock-glass .m-nav, .mock-glass .m-nav span { border-radius: 99px; }
+.mock-graphite .m-nav { border: 0; background: none; gap: 8px; }
+.mock-graphite .m-nav span { background: var(--m-surface); border-radius: 14px 8px; box-shadow: 0 5px 0 rgba(0, 0, 0, .25); }
+.mock-graphite .m-nav span.on { background: var(--m-accent); }
+#theme-full .mock { position: static; flex: none; transform-origin: 50% 50%; }

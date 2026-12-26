@@ -106,7 +106,7 @@ function findBellName(raw) {
 const CACHE_KEY = 'overrides-csv-cache';
 
 export function overridesEnabled() {
-    return !!OVERRIDES_CSV_URL && !window.__preview;
+    return !!OVERRIDES_CSV_URL;
 }
 
 function readCachedCsv() {

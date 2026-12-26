@@ -79,15 +79,31 @@ export function analyzeDay(rows) {
 export function buildCustomSchedule() {
     const bellSchedules = {};
     const days = {};
+    let errors = 0;
     DAYS_ORDER.forEach(day => {
         const d = state.customData?.days?.[day];
         if (!d?.on) return;
-        const { valid } = analyzeDay(d.lessons);
+        const { valid, info } = analyzeDay(d.lessons);
+        errors += info.filter(x => x.error).length;
         const name = `custom-${day}`;
         bellSchedules[name] = valid.map(x => ({ start: fmt(x.a), end: fmt(x.b) }));
         days[day] = { bellSchedule: name, lessons: valid.map(x => x.r.s.trim()) };
     });
-    return { version: 2, bellSchedules, days, custom: true };
+    return { version: 2, bellSchedules, days, custom: true, errors };
+}
+
+/** Переносит уроки с ошибкой времени после последнего правильного (длительность сохраняется, иначе 40 минут). */
+function fixTimes(lessons) {
+    const { info, valid } = analyzeDay(lessons);
+    let end = valid.length ? Math.max(...valid.map(x => x.b)) : 8 * 60 - 10;
+    info.filter(x => x.error).forEach(x => {
+        const dur = x.a !== null && x.b !== null && x.b > x.a ? x.b - x.a : 40;
+        const start = end + 10;
+        if (start + dur > 23 * 60 + 59) return;
+        x.r.a = fmt(start);
+        x.r.b = fmt(start + dur);
+        end = start + dur;
+    });
 }
 
 /** Выбирает, по какому расписанию работает сайт. */
@@ -158,14 +174,17 @@ function dayHtml(day) {
         d.lessons.length ? '<button type="button" class="cs-link" data-act="clear">очистить</button>' : ''
     ].join('');
     const n = d.lessons.length;
+    const bad = info.filter(x => x.error).length;
     return `<section class="cs-day" data-day="${day}" data-open="${!d.fold}">
         <button type="button" class="cs-day-toggle" data-act="fold" aria-expanded="${!d.fold}">
             <span class="cs-title">${DAYS_RU[day]}</span>
             <span class="cs-count">${n ? `${n} ${plural(n, ['урок', 'урока', 'уроков'])}` : 'пусто'}</span>
+            <span class="cs-bad-count"${bad ? '' : ' hidden'}>${bad ? `ошибок: ${bad}` : ''}</span>
             <span class="cs-chev" aria-hidden="true">›</span>
         </button>
         <div class="cs-day-body"><div class="cs-day-inner">
             ${tools ? `<div class="cs-tools">${tools}</div>` : ''}
+            <button type="button" class="mini-btn cs-fix" data-act="fix"${bad ? '' : ' hidden'}>Исправить время</button>
             ${rows ? `<ol class="cs-rows">${rows}</ol>` : '<p class="cs-empty">Уроков нет</p>'}
             <button type="button" class="mini-btn cs-add" data-act="add"${n >= MAX_LESSONS ? ' disabled' : ''}>+ Урок</button>
             ${copy}
@@ -211,6 +230,11 @@ function paintDay(card) {
         li.classList.toggle('is-bad', !!x.error);
         li.querySelector('.cs-err').textContent = x.error;
     });
+    const bad = info.filter(x => x.error).length;
+    const count = card.querySelector('.cs-bad-count');
+    count.hidden = !bad;
+    count.textContent = bad ? `ошибок: ${bad}` : '';
+    card.querySelector('.cs-fix').hidden = !bad;
 }
 
 function importDefault(day) {
@@ -288,7 +312,10 @@ export function initCustomEditor() {
             saveCustomData();
             return;
         }
-        if (act === 'add') {
+        if (act === 'fix') {
+            fixTimes(d.lessons);
+            commit(true);
+        } else if (act === 'add') {
             if (d.lessons.length >= MAX_LESSONS) return;
             d.lessons.push(newRow(d.lessons));
             enterSel = `.cs-day[data-day="${day}"] .cs-row:last-child`;

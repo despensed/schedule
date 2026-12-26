@@ -234,8 +234,7 @@ main { max-width: 720px; margin: 0 auto; position: relative; }
 
 #home {
     background: var(--surface);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+
     padding: 28px 24px;
     border-radius: 22px;
     box-shadow: var(--shadow);
@@ -360,13 +359,12 @@ main { max-width: 720px; margin: 0 auto; position: relative; }
     #home.animating { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-    #home { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface-solid); }
+    #home { background: var(--surface-solid); }
 }
 
 #schedule-view {
     background: var(--surface);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+
     padding: 24px;
     border-radius: 22px;
     box-shadow: var(--shadow);
@@ -452,8 +450,7 @@ main { max-width: 720px; margin: 0 auto; position: relative; }
 
 @media (prefers-reduced-transparency: reduce) {
     #schedule-view {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
+
         background: var(--surface-solid);
     }
 }
@@ -931,7 +928,7 @@ nav ul .slide { border: 1.5px solid var(--text); box-shadow: 3px 3px 0 var(--tex
 .today-date::before { content: ''; display: inline-block; width: .6em; height: .6em; margin-right: .7em; background: var(--accent); }
 
 #home, #schedule-view {
-    background: var(--surface-solid); backdrop-filter: none; -webkit-backdrop-filter: none;
+    background: var(--surface-solid);
     border: 1.5px solid var(--text); border-radius: 3px; box-shadow: var(--shadow);
 }
 #home .section-title {
@@ -1206,8 +1203,8 @@ html[data-preset] .settings-panel .slide { border: 0; border-radius: 0; clip-pat
 
 /* Большие панели — настоящее стекло: размытие фона, блик, светлая кромка */
 [data-preset="glass"] :is(#home, #schedule-view, .settings-section) {
-    background-color: rgb(255 255 255 / calc(var(--glass-frost, 0) * var(--frost-max, .5))); background-image: var(--glass-fill);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+    background-color: transparent; background-image: var(--glass-fill), linear-gradient(rgb(255 255 255 / calc(var(--glass-frost, 0) * var(--frost-max, .5))) 0 0), var(--glass-veil, linear-gradient(transparent 0 0)), var(--glass-frosted, none); background-size: cover; background-position: center;
+
     border: 1px solid var(--border); border-radius: 28px;
     box-shadow: inset 0 1.5px 0 var(--hi), inset 0 -1px 0 var(--lo), var(--glass-drop);
 }
@@ -1221,8 +1218,8 @@ html[data-preset] .settings-panel .slide { border: 0; border-radius: 0; clip-pat
 /* дни — стеклянная капсула с пузырём-выделением */
 [data-preset="glass"] nav ul {
     --slide-grow: 0px; padding: 4px; gap: 0; border: 1px solid var(--border); border-radius: 99px;
-    background-color: rgb(255 255 255 / calc(var(--glass-frost, 0) * var(--frost-max, .5))); background-image: var(--glass-fill);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+    background-color: transparent; background-image: var(--glass-fill), linear-gradient(rgb(255 255 255 / calc(var(--glass-frost, 0) * var(--frost-max, .5))) 0 0), var(--glass-veil, linear-gradient(transparent 0 0)), var(--glass-frosted, none); background-size: cover; background-position: center;
+
     box-shadow: inset 0 1.5px 0 var(--hi), inset 0 -1px 0 var(--lo), var(--glass-drop);
 }
 [data-preset="glass"] nav ul li a { padding: 10px 0; border-radius: 99px; font-family: var(--font-ui); text-transform: none; letter-spacing: 0; }
@@ -1249,15 +1246,20 @@ html[data-preset] .settings-panel .slide { border: 0; border-radius: 0; clip-pat
 
 [data-preset="glass"] :is(.menu-toggle, .settings-close) {
     border: 1px solid var(--border); border-radius: 18px; background: var(--surface-strong);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+
     box-shadow: inset 0 1.5px 0 var(--hi), inset 0 -1px 0 var(--lo), 0 6px 16px rgba(30, 60, 120, .16);
 }
 
 [data-preset="glass"] .temp-badge {
     transform: none; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-strong); color: var(--text);
     font-family: var(--font-ui); text-transform: none; letter-spacing: 0; box-shadow: inset 0 1px 0 var(--hi);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+
 }
+
+/* Панель дней лежит поверх прокручиваемого содержимого — делаем её плотной вместо размытия */
+[data-preset="glass"] .day-nav ul { background-color: color-mix(in srgb, var(--surface-solid) 90%, transparent); }
+/* у своей картинки приглушаем размытую копию цветом темы, чтобы текст читался */
+html[data-bg="on"][data-preset="glass"] { --glass-veil: linear-gradient(color-mix(in srgb, var(--bg) 50%, transparent) 0 0); }
 
 /* Своё фоновое изображение (js/background.js) */
 #bg-layer {
@@ -1274,8 +1276,8 @@ html[data-bg="on"] #bg-layer { display: block; }
 html[data-bg="on"] { background-color: var(--bg); }
 html[data-bg="on"] body { background: transparent !important; }
 html[data-bg="on"]:not([data-preset="glass"]) :is(#home, #schedule-view) {
-    background-color: color-mix(in srgb, var(--surface-solid) 58%, transparent);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    background-color: color-mix(in srgb, var(--surface-solid) 74%, transparent);
+
 }
 html[data-bg="on"][data-preset="glass"] body::before { display: none; }
 
@@ -1302,10 +1304,22 @@ html[data-bg="on"] .settings-panel::before {
 }
 html[data-bg="on"][data-preset="glass"] .settings-panel, html[data-bg="on"][data-preset="glass"] .settings-panel.open { background-image: none; }
 html[data-bg="on"]:not([data-preset="glass"]) .settings-section {
-    background-color: color-mix(in srgb, var(--surface-solid) 70%, transparent);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    background-color: color-mix(in srgb, var(--surface-solid) 82%, transparent);
+
 }
 .rng-box { display: flex; flex-direction: column; gap: 6px; }
+
+/* Раздел «Цвета» */
+.color-lines { display: flex; flex-direction: column; }
+.color-line { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font: 600 .9rem var(--font-ui); color: var(--text); cursor: pointer; }
+.color-line input { width: 56px; height: 34px; padding: 2px; border: 1.5px solid var(--text); border-radius: 0; background: transparent; cursor: pointer; }
+.color-line input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-line input::-webkit-color-swatch { border: 0; border-radius: 0; }
+.color-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.color-actions [hidden] { display: none; }
+.color-line input[type="checkbox"] { width: 22px; height: 22px; padding: 0; accent-color: var(--accent); }
+/* Заголовок и дата читаются на любой картинке */
+html[data-bg="on"] :is(#header-title, .today-date) { text-shadow: 0 0 2px var(--bg), 0 0 14px var(--bg); }
 
 /* Выбор дня закреплён снизу экрана и лежит поверх содержимого — во всех темах */
 .day-nav {
@@ -1342,11 +1356,6 @@ main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     background: var(--ring-bg); box-shadow: 0 0 0 1px var(--border);
 }
 .theme-card.active .tc-frame { box-shadow: 0 0 0 3px var(--accent); }
-.tc-frame iframe {
-    position: absolute; left: 0; top: 0; width: 390px; height: 520px; border: 0;
-    transform-origin: 0 0; transform: scale(var(--tc-s, .4)); pointer-events: none; background: transparent; opacity: 0;
-}
-.tc-frame iframe.is-ready { opacity: 1; }
 /* Половины — настоящие кнопки, обрезанные тем же многоугольником, что и превью (клик попадает только в свою долю) */
 .tc-half {
     position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; border: 0; border-radius: 0;
@@ -1371,17 +1380,56 @@ main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 /* Полноэкранный показ темы по долгому нажатию */
 #theme-full { position: fixed; inset: 0; z-index: 600; display: grid; place-items: center; background: rgba(0, 0, 0, .72); }
 #theme-full[hidden] { display: none; }
-#theme-full iframe { border: 0; transform-origin: 50% 50%; pointer-events: none; background: #fff; }
 #theme-full span { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font: 600 .85rem 'Onest', sans-serif; color: #fff; opacity: .8; }
 
 /* Смена темы: на один кадр отключаем переходы, чтобы десятки элементов не перекрашивались «плавно» и не вешали телефон */
 html.no-tr *, html.no-tr *::before, html.no-tr *::after { transition: none !important; }
 
 /* внутри превью */
-html[data-preview] .menu-toggle { display: none !important; }
-html[data-preview] body { overflow: hidden; }
 .tc-label:active { background: var(--ring-bg); }
 .tc-label:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Макеты тем (js/mock.js): холст 390×520, масштабируется под карточку */
+.mock {
+    position: absolute; left: 0; top: 0; width: 390px; height: 520px; overflow: hidden; pointer-events: none;
+    transform-origin: 0 0; transform: scale(var(--tc-s, .4)); text-align: left;
+    background: var(--m-bg); color: var(--m-text); font-family: 'Onest', sans-serif; isolation: isolate;
+}
+.mock.has-image::before { content: ''; position: absolute; inset: -20px; z-index: -2; background: var(--bg-image) center / cover; filter: var(--bg-filter, none); }
+.mock.has-image::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--m-bg); opacity: var(--bg-dim, .35); }
+.mock.has-image .m-card { opacity: .9; }
+.mock-glass:not(.has-image) { background: radial-gradient(60% 42% at 12% 8%, #ffc9dc, transparent 70%), radial-gradient(60% 45% at 92% 25%, #9fd6ff, transparent 70%), radial-gradient(70% 50% at 75% 96%, #ffe3b8, transparent 70%), var(--m-bg); }
+.mock-glass[data-variant="1"]:not(.has-image) { background: radial-gradient(60% 42% at 12% 8%, #4a2a8a, transparent 70%), radial-gradient(60% 45% at 92% 25%, #0f4f86, transparent 70%), radial-gradient(70% 50% at 75% 96%, #8a2a62, transparent 70%), var(--m-bg); }
+.m-title { position: absolute; left: 14px; top: 12px; font-size: 38px; font-weight: 800; letter-spacing: -.03em; }
+.mock-blank .m-title { text-transform: uppercase; }
+.m-date { position: absolute; left: 14px; top: 66px; font: 700 13px 'IBM Plex Mono', monospace; text-transform: uppercase; opacity: .7; }
+.m-card {
+    position: absolute; left: 14px; right: 14px; top: 96px; height: 170px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    background: var(--m-surface); border: 1.5px solid var(--m-border);
+}
+.m-card + .m-card { top: 278px; height: 180px; gap: 4px; }
+.mock-blank .m-card { box-shadow: 6px 6px 0 var(--m-border); }
+.mock-graphite .m-card { border-radius: 26px 12px 22px 14px; box-shadow: 0 7px 0 rgba(0, 0, 0, .25); }
+.mock-glass .m-card { border-radius: 28px; box-shadow: inset 0 2px 0 var(--m-border), 0 10px 26px rgba(0, 0, 0, .16); }
+.m-chip { align-self: center; padding: 3px 12px; border: 1.5px solid var(--m-accent); color: var(--m-accent); font: 700 12px 'IBM Plex Mono', monospace; text-transform: uppercase; }
+.mock-glass .m-chip, .mock-graphite .m-chip { border-radius: 99px; }
+.m-time { font: 800 50px 'IBM Plex Mono', monospace; letter-spacing: -.04em; }
+.m-bar { height: 16px; border: 1.5px solid var(--m-border); }
+.m-bar i { display: block; height: 100%; width: 40%; background: var(--m-lesson); }
+.mock-glass .m-bar, .mock-glass .m-bar i { border-radius: 99px; }
+.m-sub { font-weight: 700; text-align: center; font-size: 15px; }
+.m-h { font-size: 22px; font-weight: 800; }
+.m-row { display: flex; gap: 14px; padding: 7px 12px; font-weight: 600; font-size: 16px; }
+.m-row.on { background: var(--m-accent); color: var(--m-atext); }
+.mock-glass .m-row, .mock-graphite .m-row { border-radius: 16px; }
+.m-nav { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; border: 1.5px solid var(--m-border); background: var(--m-bg); }
+.m-nav span { flex: 1; padding: 11px 0; text-align: center; font-weight: 800; font-size: 13px; }
+.m-nav span.on { background: var(--m-accent); color: var(--m-atext); }
+.mock-glass .m-nav, .mock-glass .m-nav span { border-radius: 99px; }
+.mock-graphite .m-nav { border: 0; background: none; gap: 8px; }
+.mock-graphite .m-nav span { background: var(--m-surface); border-radius: 14px 8px; box-shadow: 0 5px 0 rgba(0, 0, 0, .25); }
+.mock-graphite .m-nav span.on { background: var(--m-accent); }
+#theme-full .mock { position: static; flex: none; transform-origin: 50% 50%; }
 
 /* «Своё» расписание: выбор дней недели и редактор уроков (js/custom-schedule.js) */
 .custom-editor { display: flex; flex-direction: column; gap: 16px; }
@@ -1481,6 +1529,10 @@ nav ul li.nav-in { animation: cs-pop-in .28s ease-out; }
     .custom-editor.reveal, .cs-day.is-new, .cs-row.is-new, .cs-copy-to.done, nav ul li.nav-in { animation: none; }
     .cs-row.is-leaving { transition: none; }
 }
+.cs-bad-count { color: #d93025; font-size: .85rem; font-weight: 600; }
+[data-theme="dark"] .cs-bad-count { color: #ff7b72; }
+.cs-bad-count[hidden], .cs-fix[hidden] { display: none; }
+.cs-fix { align-self: flex-start; }
 
 /* Движение: только transform/opacity/clip-path, у каждой темы свой вход строк */
 .schedule-list.is-entering li { animation: m-fade .35s ease backwards; animation-delay: calc(var(--n, 0) * 45ms); }
@@ -1553,5 +1605,4 @@ nav ul li.nav-in { animation: cs-pop-in .28s ease-out; }
 .temp-badge.is-warn { opacity: .9; font-style: italic; }
 
 /* ── Превью темы: один статичный кадр, без анимаций и переходов ── */
-html[data-preview] *, html[data-preview] *::before, html[data-preview] *::after { animation: none !important; transition: none !important; }
 

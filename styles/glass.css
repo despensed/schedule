@@ -37,8 +37,8 @@
 
 /* Большие панели — настоящее стекло: размытие фона, блик, светлая кромка */
 [data-preset="glass"] :is(#home, #schedule-view, .settings-section) {
-    background-color: rgb(255 255 255 / calc(var(--glass-frost, 0) * var(--frost-max, .5))); background-image: var(--glass-fill);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+    background-color: transparent; background-image: var(--glass-fill), linear-gradient(rgb(255 255 255 / calc(var(--glass-frost, 0) * var(--frost-max, .5))) 0 0), var(--glass-veil, linear-gradient(transparent 0 0)), var(--glass-frosted, none); background-size: cover; background-position: center;
+
     border: 1px solid var(--border); border-radius: 28px;
     box-shadow: inset 0 1.5px 0 var(--hi), inset 0 -1px 0 var(--lo), var(--glass-drop);
 }
@@ -52,8 +52,8 @@
 /* дни — стеклянная капсула с пузырём-выделением */
 [data-preset="glass"] nav ul {
     --slide-grow: 0px; padding: 4px; gap: 0; border: 1px solid var(--border); border-radius: 99px;
-    background-color: rgb(255 255 255 / calc(var(--glass-frost, 0) * var(--frost-max, .5))); background-image: var(--glass-fill);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+    background-color: transparent; background-image: var(--glass-fill), linear-gradient(rgb(255 255 255 / calc(var(--glass-frost, 0) * var(--frost-max, .5))) 0 0), var(--glass-veil, linear-gradient(transparent 0 0)), var(--glass-frosted, none); background-size: cover; background-position: center;
+
     box-shadow: inset 0 1.5px 0 var(--hi), inset 0 -1px 0 var(--lo), var(--glass-drop);
 }
 [data-preset="glass"] nav ul li a { padding: 10px 0; border-radius: 99px; font-family: var(--font-ui); text-transform: none; letter-spacing: 0; }
@@ -80,12 +80,17 @@
 
 [data-preset="glass"] :is(.menu-toggle, .settings-close) {
     border: 1px solid var(--border); border-radius: 18px; background: var(--surface-strong);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+
     box-shadow: inset 0 1.5px 0 var(--hi), inset 0 -1px 0 var(--lo), 0 6px 16px rgba(30, 60, 120, .16);
 }
 
 [data-preset="glass"] .temp-badge {
     transform: none; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-strong); color: var(--text);
     font-family: var(--font-ui); text-transform: none; letter-spacing: 0; box-shadow: inset 0 1px 0 var(--hi);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7); backdrop-filter: blur(var(--glass-blur, 22px)) saturate(1.7);
+
 }
+
+/* Панель дней лежит поверх прокручиваемого содержимого — делаем её плотной вместо размытия */
+[data-preset="glass"] .day-nav ul { background-color: color-mix(in srgb, var(--surface-solid) 90%, transparent); }
+/* у своей картинки приглушаем размытую копию цветом темы, чтобы текст читался */
+html[data-bg="on"][data-preset="glass"] { --glass-veil: linear-gradient(color-mix(in srgb, var(--bg) 50%, transparent) 0 0); }

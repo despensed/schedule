@@ -31,4 +31,3 @@
 .temp-badge.is-warn { opacity: .9; font-style: italic; }
 
 /* ── Превью темы: один статичный кадр, без анимаций и переходов ── */
-html[data-preview] *, html[data-preview] *::before, html[data-preview] *::after { animation: none !important; transition: none !important; }

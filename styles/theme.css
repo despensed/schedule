@@ -54,7 +54,7 @@ nav ul .slide { border: 1.5px solid var(--text); box-shadow: 3px 3px 0 var(--tex
 .today-date::before { content: ''; display: inline-block; width: .6em; height: .6em; margin-right: .7em; background: var(--accent); }
 
 #home, #schedule-view {
-    background: var(--surface-solid); backdrop-filter: none; -webkit-backdrop-filter: none;
+    background: var(--surface-solid);
     border: 1.5px solid var(--text); border-radius: 3px; box-shadow: var(--shadow);
 }
 #home .section-title {

@@ -14,8 +14,11 @@ export function isCustomSchedule() {
 export function activeDays() {
     if (!isCustomSchedule()) return DEFAULT_DAYS;
     const days = state.customData?.days || {};
-    const list = DAYS_ORDER.filter(d => days[d]?.on);
-    return list.length ? list : DEFAULT_DAYS;
+    const on = DAYS_ORDER.filter(d => days[d]?.on);
+    // Дни без единого урока в панели не показываем (кроме случая, когда пусто вообще всё).
+    const filled = on.filter(d => state.schedule?.custom && state.schedule.days[d]?.lessons.length);
+    if (filled.length) return filled;
+    return on.length ? on : DEFAULT_DAYS;
 }
 
 export function getLessonsForDay(day) {
@@ -45,7 +48,13 @@ export function updateTempBadge() {
     const badge = $('temp-badge');
     if (!badge) return;
     // Замены из таблицы относятся только к основному расписанию.
-    if (isCustomSchedule()) { badge.hidden = true; return; }
+    if (isCustomSchedule()) {
+        const n = state.schedule?.errors || 0;
+        badge.classList.add('is-warn');
+        badge.textContent = n ? `В своём расписании уроков с ошибкой времени: ${n}. Они не показаны — исправьте в настройках.` : '';
+        badge.hidden = !n;
+        return;
+    }
     const list = listUpcomingOverrides();
     const status = state.overridesStatus;
     const parts = list.map(({ day, date }) => {

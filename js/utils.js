@@ -1,4 +1,4 @@
-import { DAYS_RU, SCHOOL_TIME_ZONE } from './constants.js';
+import { DAYS_RU } from './constants.js';
 
 export const $ = id => document.getElementById(id);
 
@@ -110,34 +110,7 @@ export function trapFocus(container) {
     return () => container.removeEventListener('keydown', handler);
 }
 
-let tzFormat = null;
-try {
-    tzFormat = new Intl.DateTimeFormat('en-GB', {
-        timeZone: SCHOOL_TIME_ZONE, hourCycle: 'h23',
-        year: 'numeric', month: 'numeric', day: 'numeric',
-        hour: 'numeric', minute: 'numeric', second: 'numeric'
-    });
-} catch (e) { /* неизвестный пояс — берём время устройства */ }
-
-/**
- * «Сейчас» в часовом поясе школы. Возвращает Date, у которого локальные
- * поля (getHours, getDay…) равны настенному времени школы, поэтому весь
- * остальной код работает с ним как с обычной датой.
- */
-let memoSec = -1;
-let memoDate = null;
-
+/** «Сейчас» по часам и часовому поясуустройства. */
 export function schoolNow() {
-    // Превью темы: фиксированное «сейчас», часы идут с этого момента.
-    if (window.__previewWall) return new Date(window.__previewWall + (Date.now() - window.__previewStart));
-    const real = new Date();
-    if (!tzFormat) return real;
-    // Внутри одной секунды результат один и тот же: не гоняем Intl по нескольку раз за тик.
-    const sec = Math.floor(real.getTime() / 1000);
-    if (sec === memoSec && memoDate) return new Date(memoDate.getTime());
-    const p = {};
-    for (const { type, value } of tzFormat.formatToParts(real)) p[type] = +value;
-    memoDate = new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-    memoSec = sec;
-    return new Date(memoDate.getTime());
+    return new Date();
 }

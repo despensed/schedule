@@ -5,7 +5,7 @@ import { initSliders } from './slider.js';
 import { initNotes } from './notes.js';
 import { initDayStrip } from './strip.js';
 import { useScheduleSource, refreshEditor } from './custom-schedule.js';
-import { loadSettings, applySettings, initSettingsUI, saveSettings } from './settings.js';
+import { loadSettings, applySettings, initSettingsUI, saveSettings, followSystemTheme } from './settings.js';
 import { loadSchedule, updateTempBadge, isCustomSchedule } from './schedule.js';
 import { fetchOverridesCsv, applyOverrides, applyCachedWhileLoading, hasCachedOverrides, overridesEnabled } from './overrides.js';
 import { renderStatus } from './status.js';
@@ -52,7 +52,7 @@ async function refreshOverrides() {
 }
 
 function registerServiceWorker() {
-    if (window.__preview || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
     navigator.serviceWorker.register('sw.js').catch(e => console.warn('Офлайн-режим недоступен:', e));
 }
 
@@ -65,10 +65,7 @@ async function init() {
     if (mql.addEventListener) {
         mql.addEventListener('change', e => {
             if (store.get(STORAGE_KEYS.THEME_EXPLICIT) === '1') return;
-            if (state.settings.theme === 'custom') return;
-            state.settings.theme = e.matches ? 'dark' : 'light';
-            applySettings();
-            saveSettings();
+            followSystemTheme(e.matches ? 'dark' : 'light');
         });
     }
 
@@ -124,7 +121,7 @@ async function init() {
 
         uiReady = true;
         refreshView();   // если таблица ответила, пока строился интерфейс
-        if (!window.__preview) {
+        {
             setInterval(refreshOverrides, OVERRIDES_REFRESH_MS);
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden && Date.now() - lastOverridesFetch > 60 * 1000) refreshOverrides();
